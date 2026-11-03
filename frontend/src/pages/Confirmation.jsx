@@ -1,13 +1,9 @@
 import { useLocation, Link } from 'react-router-dom';
 import { Container, Button, Alert } from 'react-bootstrap';
 import { formaterPrix } from '../utils/formaterPrix';
+import { libelleStatut } from '../utils/statuts';
 
-const LIBELLES_STATUT = {
-    en_attente_paiement: 'En attente de paiement',
-    payee: 'Payée',
-    annulee: 'Annulée',
-    expediee: 'Expédiée',
-};
+
 
 export default function Confirmation() {
     const location = useLocation();
@@ -24,12 +20,12 @@ export default function Confirmation() {
 
     return (
         <Container className="py-5 text-center" style={{ maxWidth: 600 }}>
-            <h1 className="mb-3">Merci pour ta commande !</h1>
+            <h1 className="mb-3">Merci pour votre commande !</h1>
             <Alert variant="success">
                 Commande n° <strong>{commande.id_commande}</strong> enregistrée.
             </Alert>
             <p>Total : <strong>{formaterPrix(Number(commande.total_ht))}</strong></p>
-            <p className="text-muted">Statut : {LIBELLES_STATUT[commande.statut] ?? commande.statut}</p>
+            <p className="text-muted">Statut : {libelleStatut(commande.statut)}</p>
             <Button as={Link} to="/produits" variant="bordeaux">Continuer mes achats</Button>
         </Container>
     );
