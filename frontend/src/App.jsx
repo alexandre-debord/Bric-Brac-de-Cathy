@@ -1,27 +1,34 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
 
+// Mises en page
+import SiteLayout from './components/SiteLayout.jsx';
+import AdminLayout from './components/admin/AdminLayout.jsx';
+import RouteAdmin from './components/RouteAdmin.jsx';
+
+// Pages du site
 import Accueil from './pages/Accueil.jsx';
 import Panier from './pages/Panier.jsx';
-import TopBar from "./components/TopBar.jsx";
 import Produits from './pages/Produits.jsx';
-import Footer from "./components/Footer.jsx";
 import ProduitDetail from './pages/ProduitDetail.jsx';
 import Connexion from './pages/Connexion.jsx';
 import Commande from './pages/Commande.jsx';
 import Confirmation from './pages/Confirmation.jsx';
 import Inscription from './pages/Inscription.jsx';
-import Admin from './pages/Admin.jsx';
-import RouteAdmin from './components/RouteAdmin.jsx';
 
+// Pages admin
+import AdminCommandes from './pages/admin/AdminCommandes.jsx';
+import AdminProduits from './pages/admin/AdminProduits.jsx';
+import AdminCategories from './pages/admin/AdminCategories.jsx';
 
 function App() {
     return (
         <BrowserRouter>
-            <TopBar />
-            <main className="flex-grow-1">
-                <Routes>
+            <Routes>
+
+                {/* Site public : TopBar + contenu + Footer */}
+                <Route element={<SiteLayout />}>
                     <Route path="/" element={<Accueil />} />
                     <Route path="/panier" element={<Panier />} />
                     <Route path="/produits" element={<Produits />} />
@@ -30,13 +37,21 @@ function App() {
                     <Route path="/commande" element={<Commande />} />
                     <Route path="/commande/confirmation" element={<Confirmation />} />
                     <Route path="/inscription" element={<Inscription />} />
-                    <Route path="/admin" element={<RouteAdmin><Admin /></RouteAdmin>} />
 
-                    {/* Route attrape-tout pour éviter la page blanche sur des liens non définis (ex: /connect, /contact) */}
+                    {/* Page introuvable (garde la TopBar et le Footer) */}
                     <Route path="*" element={<p className="text-center py-5">Page introuvable</p>} />
-                </Routes>
-            </main>
-            <Footer />
+                </Route>
+
+                {/* Espace admin : protégé, avec la barre latérale */}
+                <Route path="/admin" element={<RouteAdmin><AdminLayout /></RouteAdmin>}>
+                    <Route index element={<Navigate to="commandes" replace />} />
+                    <Route path="commandes" element={<AdminCommandes />} />
+                    <Route path="commandes/:id" element={<AdminCommandes />} />
+                    <Route path="produits" element={<AdminProduits />} />
+                    <Route path="categories" element={<AdminCategories />} />
+                </Route>
+
+            </Routes>
         </BrowserRouter>
     );
 }

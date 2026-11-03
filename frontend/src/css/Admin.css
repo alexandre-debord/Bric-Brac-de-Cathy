@@ -1,0 +1,196 @@
+
+.admin {
+  display: flex;
+  min-height: 100vh;
+  background: var(--creme);
+}
+
+/* Barre latérale (ordinateur) */
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 15rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  background: var(--bordeaux);
+  color: var(--blanc);
+  padding: 1.75rem 1rem;
+}
+
+/* Panneau mobile : mêmes couleurs que la barre latérale */
+.admin-offcanvas {
+  --bs-offcanvas-bg: var(--bordeaux);
+  --bs-offcanvas-color: var(--blanc);
+  --bs-offcanvas-width: 17rem;
+}
+
+.admin-marque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0 0.5rem 2rem;
+}
+.admin-offcanvas .admin-marque {
+  padding-bottom: 0;
+}
+.admin-marque-nom {
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--blanc);
+}
+.admin-marque-sous {
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Liens de navigation */
+.admin-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-nav-lien {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.admin-nav-lien:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--blanc);
+}
+
+/* Lien de la page en cours (classe ajoutée automatiquement par NavLink) */
+
+.admin-nav-lien.active {
+  background: var(--bordeaux-fonce);
+  color: var(--blanc);
+  font-weight: 600;
+}
+.admin-nav-lien.active::after {
+  content: '';
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: #e6a59f;
+  margin-left: auto;
+}
+.admin-nav-lien:focus-visible,
+.admin-retour-site:focus-visible {
+  outline: 2px solid var(--blanc);
+  outline-offset: 2px;
+}
+
+/* Lien « Voir la boutique », poussé en bas de la barre */
+
+.admin-retour-site {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.admin-retour-site:hover {
+  color: var(--blanc);
+}
+
+/*  Zone principale  */
+
+.admin-principal {
+  flex: 1;
+  min-width: 0; /* évite que les tableaux larges élargissent la page */
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-entete {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  background: var(--blanc);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.admin-burger {
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  color: var(--texte);
+}
+
+.admin-utilisateur {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  line-height: 1.2;
+}
+.admin-utilisateur-nom {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.admin-utilisateur-role {
+  font-size: 0.75rem;
+  color: var(--texte-doux);
+}
+
+.admin-deconnexion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--bordeaux);
+  border-radius: 4px;
+  background: none;
+  color: var(--bordeaux);
+  font-size: 0.85rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.admin-deconnexion:hover {
+  background: var(--bordeaux);
+  color: var(--blanc);
+}
+
+.admin-contenu {
+  flex: 1;
+  padding: 2rem 1.25rem;
+}
+
+/* Titres communs des pages admin */
+
+.admin-titre {
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  color: var(--bordeaux);
+  margin: 0;
+}
+.admin-sous-titre {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 1.5rem;
+}
+
+@media (min-width: 992px) {
+  .admin-contenu {
+    padding: 2rem 2.5rem;
+  }
+}
