@@ -194,3 +194,57 @@
     padding: 2rem 2.5rem;
   }
 }
+
+/* --- Tableaux admin ------------------------------------------------------ */
+.admin-spinner {
+  color: var(--bordeaux);
+}
+
+.admin-carte {
+  background: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.admin-table {
+  --bs-table-hover-bg: var(--creme);
+  font-size: 0.9rem;
+}
+.admin-table thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+  background: var(--creme-fonce);
+  border-bottom: 1px solid var(--bordure);
+  padding: 0.85rem 1rem;
+  white-space: nowrap;
+}
+.admin-table td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-color: var(--bordure);
+}
+
+.admin-numero {
+  font-weight: 600;
+  color: var(--bordeaux);
+}
+
+.admin-btn-voir {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: var(--bordeaux);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.admin-btn-voir:hover {
+  background: var(--creme);
+  border-color: var(--bordeaux);
+  color: var(--bordeaux);
+}
