@@ -18,7 +18,10 @@ use ApiPlatform\Metadata\Get;
     operations: [
         new GetCollection(),
         new Get(),
-    ]
+
+    ],
+    paginationEnabled: false
+
 )]
 #[ORM\Entity]
 #[ORM\Table(name: "PRODUIT")]
