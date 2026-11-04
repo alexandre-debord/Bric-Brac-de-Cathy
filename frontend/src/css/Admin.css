@@ -248,3 +248,108 @@
   border-color: var(--bordeaux);
   color: var(--bordeaux);
 }
+
+/* --- Détail d'une commande ---------------------------------------------- */
+.admin-retour {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  text-decoration: none;
+}
+.admin-retour:hover {
+  color: var(--bordeaux);
+}
+
+.admin-detail-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-badge-grand {
+  font-size: 0.85rem;
+  padding: 0.5em 0.9em;
+}
+
+.admin-detail-grille {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 992px) {
+  .admin-detail-grille {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+}
+
+.admin-carte-padding {
+  padding: 1.25rem;
+}
+.admin-carte-titre {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+  margin: 0 0 1rem;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.admin-texte-doux {
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.admin-table tfoot td {
+  border-bottom: none;
+  background: var(--creme);
+}
+.admin-total {
+  font-weight: 700;
+  color: var(--bordeaux);
+}
+
+.admin-btn-principal,
+.admin-btn-danger {
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.admin-btn-principal {
+  border: 1px solid var(--bordeaux);
+  background: var(--bordeaux);
+  color: var(--blanc);
+}
+.admin-btn-principal:hover:not(:disabled) {
+  background: var(--bordeaux-fonce);
+}
+.admin-btn-danger {
+  border: 1px solid #b02a37;
+  background: none;
+  color: #b02a37;
+}
+.admin-btn-danger:hover:not(:disabled) {
+  background: #b02a37;
+  color: var(--blanc);
+}
+.admin-btn-principal:disabled,
+.admin-btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.admin-btn-principal:focus-visible,
+.admin-btn-danger:focus-visible {
+  outline: 2px solid var(--bordeaux);
+  outline-offset: 2px;
+}
+
+address {
+  font-style: normal;
+  line-height: 1.6;
+}

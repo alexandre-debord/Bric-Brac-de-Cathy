@@ -18,7 +18,8 @@ import Confirmation from './pages/Confirmation.jsx';
 import Inscription from './pages/Inscription.jsx';
 
 // Pages admin
-import AdminCommandes from './pages/admin/AdminCommandes.jsx';
+import  AdminCommandes  from './pages/admin/AdminCommandes.jsx';
+import  AdminCommandeDetail  from './pages/admin/AdminCommandeDetail.jsx'; // Importation ajoutée
 import AdminProduits from './pages/admin/AdminProduits.jsx';
 import AdminCategories from './pages/admin/AdminCategories.jsx';
 
@@ -26,8 +27,7 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
-
-                {/* Site public : TopBar + contenu + Footer */}
+                {/* Site public */}
                 <Route element={<SiteLayout />}>
                     <Route path="/" element={<Accueil />} />
                     <Route path="/panier" element={<Panier />} />
@@ -37,20 +37,18 @@ function App() {
                     <Route path="/commande" element={<Commande />} />
                     <Route path="/commande/confirmation" element={<Confirmation />} />
                     <Route path="/inscription" element={<Inscription />} />
-
-                    {/* Page introuvable (garde la TopBar et le Footer) */}
                     <Route path="*" element={<p className="text-center py-5">Page introuvable</p>} />
                 </Route>
 
-                {/* Espace admin : protégé, avec la barre latérale */}
+                {/* Espace admin */}
                 <Route path="/admin" element={<RouteAdmin><AdminLayout /></RouteAdmin>}>
                     <Route index element={<Navigate to="commandes" replace />} />
                     <Route path="commandes" element={<AdminCommandes />} />
-                    <Route path="commandes/:id" element={<AdminCommandes />} />
+                    {/* Route modifiée pour cibler le bon composant détail */}
+                    <Route path="commandes/:id" element={<AdminCommandeDetail />} />
                     <Route path="produits" element={<AdminProduits />} />
                     <Route path="categories" element={<AdminCategories />} />
                 </Route>
-
             </Routes>
         </BrowserRouter>
     );
