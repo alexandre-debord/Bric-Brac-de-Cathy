@@ -353,3 +353,78 @@ address {
   font-style: normal;
   line-height: 1.6;
 }
+
+/* --- Liste des produits ------------------------------------------------- */
+.admin-outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+.admin-recherche {
+  position: relative;
+  flex: 1 1 16rem;
+  max-width: 22rem;
+}
+.admin-recherche svg {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texte-doux);
+}
+.admin-recherche .form-control {
+  padding-left: 2.1rem;
+}
+.admin-filtre {
+  flex: 0 1 14rem;
+}
+.admin-outils .form-control:focus,
+.admin-outils .form-select:focus {
+  border-color: var(--bordeaux);
+  box-shadow: 0 0 0 0.2rem rgba(110, 18, 32, 0.15);
+}
+
+.admin-cellule-image {
+  width: 4rem;
+}
+.admin-miniature {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.admin-miniature-vide {
+  background: var(--creme-fonce);
+}
+
+.admin-stock-alerte {
+  font-weight: 700;
+  color: #b02a37;
+}
+
+.admin-btn-inactif {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-pied-tableau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--bordure);
+}
+
+/* Pagination aux couleurs du site */
+.admin-pagination {
+  --bs-pagination-color: var(--bordeaux);
+  --bs-pagination-hover-color: var(--bordeaux-fonce);
+  --bs-pagination-focus-color: var(--bordeaux);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(110, 18, 32, 0.15);
+  --bs-pagination-active-bg: var(--bordeaux);
+  --bs-pagination-active-border-color: var(--bordeaux);
+}
