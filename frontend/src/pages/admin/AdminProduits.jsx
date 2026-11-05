@@ -1,27 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useApi } from '../../hooks/useApi';
-import { Spinner, Alert, Table, Form, Pagination } from 'react-bootstrap';
+import { Spinner, Alert, Table, Form, Pagination, Button } from 'react-bootstrap';
 import { Search } from 'react-bootstrap-icons';
 import { resumePrix } from '../../utils/resumePrix';
 import { formaterPrix } from '../../utils/formaterPrix';
 import { urlImageProduit } from '../../utils/urlImageProduit';
 
-
-const PAR_PAGE = 2;
+const PAR_PAGE = 10;
 const SEUIL_STOCK_BAS = 2;
-
 
 function stockTotal(produit) {
   if (!produit?.declinaisons || !Array.isArray(produit.declinaisons)) {
     return 0;
   }
 
-
   return produit.declinaisons.reduce((cumul, declinaison) => {
     return cumul + (declinaison.stock ?? 0);
   }, 0);
 }
-
 
 function alerteStock(produit) {
   const total = stockTotal(produit);
@@ -40,16 +36,17 @@ function alerteStock(produit) {
 export default function AdminProduits() {
   const callApi = useApi();
 
-
   const [produits, setProduits] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(null);
-
 
   const [recherche, setRecherche] = useState('');
   const [categorie, setCategorie] = useState('');
   const [page, setPage] = useState(1);
 
+  // Nouveaux états pour la gestion de la mutation d'activation
+  const [idEnCours, setIdEnCours] = useState(null);
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     setChargement(true);
@@ -61,25 +58,21 @@ export default function AdminProduits() {
       .finally(() => setChargement(false));
   }, [callApi]);
 
-
   const produitsFiltres = produits.filter((produit) => {
     const correspondTexte = produit.nomDuProduit
       ?.toLowerCase()
       .includes(recherche.toLowerCase());
-
 
     const correspondCategorie = !categorie || produit.categorie?.id === Number(categorie);
 
     return correspondTexte && correspondCategorie;
   });
 
-
   const nombrePages = Math.ceil(produitsFiltres.length / PAR_PAGE) || 1;
 
   const debut = (page - 1) * PAR_PAGE;
   const fin = debut + PAR_PAGE;
   const produitsPage = produitsFiltres.slice(debut, fin);
-
 
   const categoriesMap = new Map();
   produits.forEach((p) => {
@@ -88,7 +81,6 @@ export default function AdminProduits() {
     }
   });
   const listeCategories = Array.from(categoriesMap.entries()).map(([id, nom]) => ({ id, nom }));
-
 
   const gererChangementRecherche = (texte) => {
     setRecherche(texte);
@@ -100,6 +92,40 @@ export default function AdminProduits() {
     setPage(1);
   };
 
+  // Fonction asynchrone basculerActif pour traiter le PATCH
+  const basculerActif = async (produit) => {
+    if (produit.actif) {
+      const confirmation = window.confirm("Ce produit ne sera plus visible dans la boutique. Continuer ?");
+      if (!confirmation) return;
+    }
+
+    setMessage(null);
+    setIdEnCours(produit.id);
+
+    try {
+      const data = await callApi(`/api/produits/${produit.id}/actif`, {
+        method: 'PATCH',
+        corps: { actif: !produit.actif }
+      });
+
+      // Mutation locale d'une seule ligne
+      setProduits((prec) =>
+        prec.map((p) => (p.id === data.id ? { ...p, actif: data.actif } : p))
+      );
+
+      setMessage({
+        variant: 'success',
+        texte: `Le produit "${produit.nomDuProduit}" a bien été ${data.actif ? 'activé' : 'désactivé'}.`
+      });
+    } catch (err) {
+      setMessage({
+        variant: 'danger',
+        texte: err.message || 'Une erreur est survenue lors du changement de statut.'
+      });
+    } finally {
+      setIdEnCours(null);
+    }
+  };
 
   if (chargement) {
     return (
@@ -152,8 +178,15 @@ export default function AdminProduits() {
         </Form.Select>
       </div>
 
+      {/* Rendu des alertes de confirmation d'action */}
+      {message && (
+        <Alert variant={message.variant} dismissible onClose={() => setMessage(null)} className="my-3">
+          {message.texte}
+        </Alert>
+      )}
+
       {produitsFiltres.length === 0 ? (
-        <p className="text-muted">Aucun produit ne correspond à votre recherche.</p>
+        <p className="text-muted mt-3">Aucun produit ne correspond à votre recherche.</p>
       ) : (
         <div className="admin-carte">
           <Table responsive hover className="admin-table mb-0">
@@ -164,6 +197,7 @@ export default function AdminProduits() {
                 <th>Catégorie</th>
                 <th className="text-end">Prix</th>
                 <th className="text-center">Stock</th>
+                <th>Statut</th>
                 <th className="text-end"><span className="visually-hidden">Actions</span></th>
               </tr>
             </thead>
@@ -190,8 +224,29 @@ export default function AdminProduits() {
                       {alerte === 'epuise' && <span className="badge text-bg-danger ms-2">Épuisé</span>}
                       {alerte === 'bas' && <span className="badge text-bg-warning ms-2">Stock bas</span>}
                     </td>
+                    <td>
+                      <span className={`badge ${produit.actif ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                        {produit.actif ? 'Actif' : 'Inactif'}
+                      </span>
+                    </td>
                     <td className="text-end">
-                      <span className="admin-btn-voir admin-btn-inactif">Modifier</span>
+                      <div className="d-inline-flex align-items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant={produit.actif ? 'outline-secondary' : 'outline-success'}
+                          onClick={() => basculerActif(produit)}
+                          disabled={idEnCours === produit.id}
+                        >
+                          {idEnCours === produit.id
+                            ? (
+                              <Spinner animation="border" size="sm">
+                                <span className="visually-hidden">Envoi en cours…</span>
+                              </Spinner>
+                            )
+                            : produit.actif ? 'Désactiver' : 'Activer'}
+                        </Button>
+                        <span className="admin-btn-voir admin-btn-inactif">Modifier</span>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -224,5 +279,4 @@ export default function AdminProduits() {
       )}
     </>
   );
-
 }

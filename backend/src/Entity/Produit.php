@@ -4,24 +4,22 @@ namespace App\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use ApiPlatform\Metadata\ApiResource; // la classe qui déclare une ressource API Platform
+use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Get;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
     operations: [
         new GetCollection(),
         new Get(),
-
     ],
     paginationEnabled: false
-
 )]
 #[ORM\Entity]
 #[ORM\Table(name: "PRODUIT")]
@@ -33,21 +31,30 @@ class Produit
     #[ORM\Column(name: "id_produit", type: "integer")]
     private ?int $id = null;
 
-    #[ORM\Column(name: "nom_du_produit", type: "string", length: 50)]
-    private string $nomDuProduit;
+    #[ORM\Column(type: 'string', length: 50)]
+    #[Assert\NotBlank(message: 'Le nom du produit est obligatoire.')]
+    #[Assert\Length(
+        max: 50,
+        maxMessage: 'Le nom du produit ne peut pas dépasser {{ limit }} caractères.'
+    )]
+    private ?string $nomDuProduit = null;
 
     #[ORM\Column(type: "text", nullable: true)]
+    #[Assert\NotBlank(message: 'La description du produit est obligatoire.')]
     private ?string $description = null;
 
     #[ORM\Column(name: "creation_produit", type: "datetime_immutable", nullable: true)]
     private ?\DateTimeInterface $creationProduit = null;
+
+    // Ajout de la propriété actif (initialisée à true pour PHP)
+    #[ORM\Column(type: "boolean", options: ["default" => true])]
+    private bool $actif = true;
 
     #[ORM\ManyToOne(targetEntity: Categorie::class)]
     #[ORM\JoinColumn(name: "id_categorie", referencedColumnName: "id_categorie", nullable: false)]
     private Categorie $categorie;
 
     #[ApiProperty(readableLink: true)]
-
     #[ORM\OneToMany(mappedBy: "produit", targetEntity: Declinaison::class, cascade: ["remove"], orphanRemoval: true)]
     private Collection $declinaisons;
 
@@ -59,7 +66,6 @@ class Produit
         $this->declinaisons = new ArrayCollection();
         $this->images = new ArrayCollection();
     }
-    // getters/setters
 
     public function getId(): ?int
     {
@@ -102,6 +108,20 @@ class Produit
         return $this;
     }
 
+    // Getter pour le booléen utilisant la convention "is..."
+    public function isActif(): bool
+    {
+        return $this->actif;
+    }
+
+    // Setter pour le booléen
+    public function setActif(bool $actif): static
+    {
+        $this->actif = $actif;
+
+        return $this;
+    }
+
     public function getCategorie(): ?Categorie
     {
         return $this->categorie;
@@ -135,7 +155,6 @@ class Produit
     public function removeDeclinaison(Declinaison $declinaison): static
     {
         if ($this->declinaisons->removeElement($declinaison)) {
-            // set the owning side to null (unless already changed)
             if ($declinaison->getProduit() === $this) {
                 $declinaison->setProduit(null);
             }
@@ -165,7 +184,6 @@ class Produit
     public function removeImage(Image $image): static
     {
         if ($this->images->removeElement($image)) {
-            // set the owning side to null (unless already changed)
             if ($image->getProduit() === $this) {
                 $image->setProduit(null);
             }
