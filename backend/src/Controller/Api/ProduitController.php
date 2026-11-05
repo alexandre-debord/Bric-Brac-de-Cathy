@@ -4,6 +4,8 @@ namespace App\Controller\Api;
 
 use App\Entity\Produit;
 use App\Entity\Categorie;
+use App\Entity\LigneDeCommande;
+use App\Entity\PanierLigne;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -40,7 +42,7 @@ class ProduitController
     }
 
     #[Route('/api/produits/{id}', methods: ['PUT'], requirements: ['id' => '\d+'])]
-    public function updateProduit(int $id, Request $request, EntityManagerInterface $em, ValidatorInterface $validator): JsonResponse 
+    public function updateProduit(int $id, Request $request, EntityManagerInterface $em, ValidatorInterface $validator): JsonResponse
     {
         // 1. Contrôle du JSON
         $data = json_decode($request->getContent(), true);
@@ -70,20 +72,36 @@ class ProduitController
     }
 
     #[Route('/api/produits/{id}', methods: ['DELETE'], requirements: ['id' => '\d+'])]
-    public function deleteProduit(int $id, EntityManagerInterface $em): JsonResponse 
+    public function deleteProduit(int $id, EntityManagerInterface $em): JsonResponse
     {
+        // 1. Recherche du produit
         $produit = $em->getRepository(Produit::class)->find($id);
-
         if ($produit === null) {
-            return new JsonResponse(['error' => 'introuvable'], 404);
+            return new JsonResponse(['error' => 'Produit introuvable.'], 404);
         }
+
+        // 2. Vérifier : le produit a-t-il déjà été vendu ?
+        foreach ($produit->getDeclinaisons() as $declinaison) {
+            $ligne = $em->getRepository(LigneDeCommande::class)->findOneBy(['declinaison' => $declinaison]);
+            if ($ligne !== null) {
+                return new JsonResponse(['error' => 'Ce produit a déjà été vendu : désactivez-le plutôt.'], 409);
+            }
+        }
+
+        // 3. Nettoyer : retirer le produit des paniers
+        foreach ($produit->getDeclinaisons() as $declinaison) {
+            $lignesPanier = $em->getRepository(PanierLigne::class)->findBy(['declinaison' => $declinaison]);
+            foreach ($lignesPanier as $lignePanier) {
+                $em->remove($lignePanier);
+            }
+        }
+
+        // 4. Suppression (déclinaisons et images supprimées par la cascade)
         $em->remove($produit);
         $em->flush();
 
-        return new JsonResponse([
-            'ok' => true,
-            'donnee' => $id
-        ]);
+        // 5. Supprimé, rien à renvoyer
+        return new JsonResponse(null, 204);
     }
 
     /**
@@ -135,7 +153,7 @@ class ProduitController
         // 4. Valider l'entité via le Validator de Symfony
         $violations = $validator->validate($produit);
         if (count($violations) > 0) {
-            $formattedErrors =[];
+            $formattedErrors = [];
             foreach ($violations as $violation) {
                 $formattedErrors[$violation->getPropertyPath()] = $violation->getMessage();
             }
@@ -145,9 +163,9 @@ class ProduitController
         return null; // Tout est correct
     }
 
-    
+
     #[Route('/api/produits/{id}/actif', methods: ['PATCH'], requirements: ['id' => '\d+'])]
-    public function changerActif(int $id, Request $request, EntityManagerInterface $em): JsonResponse 
+    public function changerActif(int $id, Request $request, EntityManagerInterface $em): JsonResponse
     {
         // 1. Contrôle du JSON
         $data = json_decode($request->getContent(), true);
