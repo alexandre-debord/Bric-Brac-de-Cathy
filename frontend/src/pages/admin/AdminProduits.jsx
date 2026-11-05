@@ -5,6 +5,7 @@ import { Search } from 'react-bootstrap-icons';
 import { resumePrix } from '../../utils/resumePrix';
 import { formaterPrix } from '../../utils/formaterPrix';
 import { urlImageProduit } from '../../utils/urlImageProduit';
+import { Link } from 'react-router-dom';
 
 const PAR_PAGE = 10;
 const SEUIL_STOCK_BAS = 2;
@@ -148,9 +149,9 @@ export default function AdminProduits() {
           <h1 className="admin-titre">Gestion des produits</h1>
           <p className="admin-sous-titre mb-0">Ajoutez, modifiez et organisez vos créations.</p>
         </div>
-        <button type="button" className="admin-btn-principal" disabled>
+        <Link to="/admin/produits/nouveau" className="admin-btn-principal text-decoration-none">
           + Ajouter un produit
-        </button>
+        </Link>
       </div>
 
       {/* Barre d'outils : recherche + filtre */}
@@ -245,7 +246,7 @@ export default function AdminProduits() {
                             )
                             : produit.actif ? 'Désactiver' : 'Activer'}
                         </Button>
-                        <span className="admin-btn-voir admin-btn-inactif">Modifier</span>
+                        <Link to={`/admin/produits/${produit.id}`} className="admin-btn-voir">Modifier</Link>
                       </div>
                     </td>
                   </tr>
