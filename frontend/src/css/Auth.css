@@ -1,0 +1,238 @@
+/* ═══════════════════════════════════════════════════════════════
+   Pages de compte : connexion (et plus tard inscription,
+   mot de passe oublié). Une carte en deux colonnes :
+   un panneau bordeaux à gauche (ordinateur seulement),
+   le formulaire à droite.
+   ═══════════════════════════════════════════════════════════════ */
+
+.auth-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 6vw, 72px) 16px;
+}
+
+.auth-carte {
+  width: 100%;
+  max-width: 920px;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(82, 13, 28, 0.08);
+}
+
+@media (min-width: 768px) {
+  .auth-carte {
+    grid-template-columns: 5fr 6fr;
+  }
+}
+
+/* ─── Panneau bordeaux (caché sur mobile) ─── */
+
+.auth-panneau {
+  display: none;
+  position: relative;
+  padding: 48px 40px;
+  background: var(--bordeaux);
+  color: var(--creme);
+}
+
+@media (min-width: 768px) {
+  .auth-panneau {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+  }
+}
+
+/* Halo discret en haut à droite, pour donner de la profondeur */
+.auth-panneau::before {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+/* .libelle est en couleur d'accent, trop peu contrastée sur le bordeaux */
+.auth-panneau .libelle {
+  color: #f0c6c1;
+}
+
+.auth-panneau-titre {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.15;
+  margin: 12px 0 0;
+  color: var(--creme);
+}
+
+.auth-avantages {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.auth-avantages li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  line-height: 1.45;
+}
+
+.auth-avantages svg {
+  flex: none;
+  margin-top: 3px;
+  color: #f0c6c1;
+}
+
+/* ─── Formulaire ─── */
+
+.auth-formulaire {
+  padding: clamp(28px, 5vw, 48px);
+}
+
+.auth-titre {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 2rem;
+  margin: 8px 0 4px;
+}
+
+.auth-sous-titre {
+  color: var(--texte-doux);
+  margin-bottom: 28px;
+}
+
+.auth-formulaire .form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.auth-formulaire .form-control {
+  padding: 0.7rem 0.9rem;
+  background: var(--creme);
+  border-color: var(--bordure);
+}
+
+.auth-formulaire .form-control:focus {
+  background: var(--blanc);
+  border-color: var(--bordeaux);
+  box-shadow: 0 0 0 0.2rem rgba(110, 18, 32, 0.15);
+}
+
+/* Bouton œil collé au champ mot de passe */
+.auth-oeil {
+  background: var(--creme);
+  border: 1px solid var(--bordure);
+  border-left: 0;
+  color: var(--texte-doux);
+  padding: 0 0.9rem;
+}
+
+.auth-oeil:hover {
+  color: var(--bordeaux);
+}
+
+.auth-formulaire .input-group:focus-within .auth-oeil {
+  background: var(--blanc);
+  border-color: var(--bordeaux);
+}
+
+.auth-bouton {
+  padding: 0.75rem;
+  margin-top: 8px;
+}
+
+/* Séparateur « ou » entre les deux actions */
+.auth-separateur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
+
+.auth-separateur::before,
+.auth-separateur::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--bordure);
+}
+
+/* Bouton secondaire : contour bordeaux */
+.btn-contour-bordeaux {
+  --bs-btn-color: var(--bordeaux);
+  --bs-btn-border-color: var(--bordeaux);
+  --bs-btn-hover-bg: var(--bordeaux);
+  --bs-btn-hover-border-color: var(--bordeaux);
+  --bs-btn-hover-color: var(--blanc);
+  --bs-btn-active-bg: var(--bordeaux-fonce);
+  --bs-btn-active-border-color: var(--bordeaux-fonce);
+  --bs-btn-active-color: var(--blanc);
+  padding: 0.75rem;
+}
+
+/* Règles du mot de passe, cochées en direct (inscription) */
+.auth-regles {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.auth-regles li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-regles li.ok {
+  color: #2e6b3f;
+}
+
+/* Libellé + lien sur la même ligne (« Mot de passe oublié ? ») */
+.auth-ligne-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.auth-lien-discret {
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem; /* aligné avec le libellé Bootstrap */
+}
+
+/* Écran de confirmation (email envoyé, lien invalide…) */
+.auth-etat {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.auth-etat-icone {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--creme-fonce);
+  color: var(--bordeaux);
+}
