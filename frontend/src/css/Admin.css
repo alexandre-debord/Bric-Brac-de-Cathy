@@ -428,3 +428,5 @@ address {
   --bs-pagination-active-bg: var(--bordeaux);
   --bs-pagination-active-border-color: var(--bordeaux);
 }
+
+.admin-toggle-actions::after { display: none; }

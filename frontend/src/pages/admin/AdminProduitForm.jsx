@@ -29,7 +29,7 @@ export default function AdminProduitForm() {
         setChargement(true);
         setErreur(null);
 
-        const promesseCategories = callApi('/api/categories');
+        const promesseCategories = callApi('/api/categories?limit=100');
         const promesseProduit = estModification
             ? callApi(`/api/produits/${id}`)
             : Promise.resolve(null);
