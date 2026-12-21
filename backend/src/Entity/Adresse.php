@@ -28,6 +28,9 @@ class Adresse
     #[ORM\Column(name: "pays", type: "string", length: 50, nullable: true)]
     private ?string $pays = null;
 
+    #[ORM\Column(name: "actif", type: "boolean", options: ["default" => true])]
+    private bool $actif = true;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: "id_utilisateur", referencedColumnName: "id_utilisateur", nullable: false, onDelete: "CASCADE")]
     private User $utilisateur;
@@ -107,6 +110,18 @@ class Adresse
     public function setUtilisateur(?User $utilisateur): static
     {
         $this->utilisateur = $utilisateur;
+
+        return $this;
+    }
+
+        public function isActif(): bool
+    {
+        return $this->actif;
+    }
+
+    public function setActif(bool $actif): static
+    {
+        $this->actif = $actif;
 
         return $this;
     }

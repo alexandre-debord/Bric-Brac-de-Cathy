@@ -18,7 +18,6 @@ use App\Service\CalculateurTotal;
 
 class CommandeController
 {
-    // En haut de la classe, juste après « class CommandeController { »
     // Pour chaque statut : la liste des statuts vers lesquels il peut passer
     private const TRANSITIONS = [
         'en_attente_paiement' => ['payee', 'annulee'],
@@ -30,20 +29,20 @@ class CommandeController
     #[Route('/api/commandes/{id}/statut', methods: ['PATCH'], requirements: ['id' => '\d+'])]
     public function changerStatut(int $id, Request $request, EntityManagerInterface $em, AuthorizationCheckerInterface $authChecker): JsonResponse
     {
-        // 1. Réservé à l'admin : sinon 403 « Accès réservé à l'administrateur. »
+        // Réservé à l'admin : sinon 403 « Accès réservé à l'administrateur. »
         if (!$authChecker->isGranted('ROLE_ADMIN')) {
             return new JsonResponse(['error' => 'Accès réservé à l\'administrateur.'], 403);
         }
 
 
-        // 2. Lire le corps JSON et récupérer le nouveau statut
+        // Lire le corps JSON et récupérer le nouveau statut
         $data = json_decode($request->getContent(), true);
         if (!is_array($data) || !isset($data['statut']) || !is_string($data['statut'])) {
             return new JsonResponse(['error' => 'Données invalides ou statut absent.'], 400);
         }
         $nouveauStatut = $data['statut'];
 
-        // 3. Le statut demandé existe-t-il ?
+        //Le statut demandé existe-t-il ?
         if (!array_key_exists($nouveauStatut, self::TRANSITIONS)) {
             $statutsAcceptes = implode(', ', array_keys(self::TRANSITIONS));
             return new JsonResponse([
@@ -51,13 +50,13 @@ class CommandeController
             ], 400);
         }
 
-        // 4. Chercher la commande par son id
+        //Chercher la commande par son id
         $commande = $em->getRepository(Commande::class)->find($id);
         if ($commande === null) {
             return new JsonResponse(['error' => 'Commande introuvable.'], 404);
         }
 
-        // 5. La transition est-elle autorisée depuis le statut ACTUEL ?
+        //La transition est-elle autorisée depuis le statut ACTUEL ?
         $statutActuel = $commande->getStatutCommande();
         $transitionsPermises = self::TRANSITIONS[$statutActuel] ?? [];
         if (!in_array($nouveauStatut, $transitionsPermises, true)) {
@@ -67,13 +66,13 @@ class CommandeController
         }
 
 
-        // 6. Ouvrir une transaction (comme dans creer)
+        // Ouvrir une transaction 
         $conn = $em->getConnection();
         $conn->beginTransaction();
 
         try {
-            // 6a. Si le nouveau statut est « annulee » :
-            //     pour chaque ligne de la commande, REMETTRE sa quantité dans le stock de sa déclinaison
+            //Si le nouveau statut est « annulee » :
+            //pour chaque ligne de la commande, remettre sa quantité dans le stock de sa déclinaison
             if ($nouveauStatut === 'annulee') {
                 foreach ($commande->getLignesCommande() as $ligne) {
                     $declinaison = $ligne->getDeclinaison();
@@ -91,7 +90,7 @@ class CommandeController
                 }
             }
 
-            // 6b. Changer le statut de la commande, flush, commit
+            //Changer le statut de la commande, flush, commit
             $commande->setStatutCommande($nouveauStatut);
             $em->flush();
             $conn->commit();
@@ -200,7 +199,7 @@ class CommandeController
     #[Route('/api/commandes', methods: ['POST'])]
     public function creer(#[CurrentUser] User $user, Request $request, EntityManagerInterface $em, CalculateurTotal $calculateur): JsonResponse
     {
-        // 1. Validation : livraison obligatoire (entier), facturation facultative (entier si présente)
+        //Validation : livraison obligatoire (entier), facturation facultative (entier si présente)
         $data = json_decode($request->getContent(), true);
         if (
             !is_array($data)
@@ -213,28 +212,30 @@ class CommandeController
             return new JsonResponse(['error' => 'Données invalides.'], 400);
         }
 
-        // 2. L'adresse de livraison DE CET UTILISATEUR (sinon 404)
+        //l'adresse de livraison de cet utilisateur (sinon 404)
         $adresseLivraison = $em->getRepository(Adresse::class)->findOneBy([
             'id'          => $data['id_adresse_livraison'],
             'utilisateur' => $user,
+            'actif'       => true,
         ]);
         if ($adresseLivraison === null) {
             return new JsonResponse(['error' => 'Adresse introuvable.'], 404);
         }
 
-        // 3. L'adresse de facturation, si elle est fournie (même règle)
+        //L'adresse de facturation, si elle est fournie (même règle)
         $adresseFacturation = null;
         if (isset($data['id_adresse_facturation'])) {
             $adresseFacturation = $em->getRepository(Adresse::class)->findOneBy([
                 'id'          => $data['id_adresse_facturation'],
                 'utilisateur' => $user,
+                'actif'       => true,
             ]);
             if ($adresseFacturation === null) {
                 return new JsonResponse(['error' => 'Adresse introuvable.'], 404);
             }
         }
 
-        // 4. Le panier doit contenir au moins une ligne
+        // Le panier doit contenir au moins une ligne
         $panier = $em->getRepository(Panier::class)->findOneBy(['utilisateur' => $user]);
         $lignes = $panier ? $em->getRepository(PanierLigne::class)->findBy(['panier' => $panier]) : [];
         if (count($lignes) === 0) {
