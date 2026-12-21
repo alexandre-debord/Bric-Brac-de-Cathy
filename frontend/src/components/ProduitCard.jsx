@@ -17,7 +17,7 @@ export default function ProduitCard({ id, nomDuProduit, description, prix, prixD
           </span>
         )}
         <div className="product-card-overlay">
-          <h3 className="product-card-title">{nomDuProduit}</h3>
+          <h2 className="product-card-title">{nomDuProduit}</h2>
           <p className="product-card-subtitle">{description}</p>
         </div>
         <span className="product-card-add-btn" aria-hidden="true">
