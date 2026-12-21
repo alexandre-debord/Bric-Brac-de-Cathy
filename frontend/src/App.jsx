@@ -23,6 +23,7 @@ import CompteCommandes from './pages/compte/CompteCommandes.jsx';
 import CompteCommandeDetail from './pages/compte/CompteCommandeDetail.jsx';
 import CompteAdresses from './pages/compte/CompteAdresses.jsx';
 import CompteInformations from './pages/compte/CompteInformations.jsx';
+import Contact from './pages/Contact.jsx';
 
 // Pages admin
 import AdminCommandes from './pages/admin/AdminCommandes.jsx';
@@ -53,6 +54,7 @@ function App() {
                         <Route path="adresses" element={<CompteAdresses />} />
                         <Route path="informations" element={<CompteInformations />} />
                     </Route>
+                    <Route path="/contact" element={<Contact />} />
                     <Route path="*" element={<p className="text-center py-5">Page introuvable</p>} />
                 </Route>
 

@@ -12,7 +12,7 @@ const Footer = () => {
         <Row className="gy-4 gx-lg-5 mb-5 align-items-start">
 
           {/* Marque et description */}
-          
+
           <Col lg={5} md={12}>
             <p className="footer-marque">
               Le Bric à Brac <em>de Cathy</em>
@@ -32,6 +32,9 @@ const Footer = () => {
               </Nav.Link>
               <Nav.Link className="footer-link" as={NavLink} to="/produits">
                 La Boutique
+              </Nav.Link>
+              <Nav.Link className="footer-link" as={NavLink} to="/contact">
+                Contact
               </Nav.Link>
             </Nav>
           </Col>
