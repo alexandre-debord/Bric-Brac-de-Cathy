@@ -11,9 +11,14 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\Declinaison;
+use App\Service\CalculateurTotal;
 
 class PanierController
 {
+    public function __construct(
+        private CalculateurTotal $calculateur,
+    ) {}
+
     #[Route('/api/panier', methods: ['GET'])]
     public function lire(#[CurrentUser] User $user, EntityManagerInterface $em): JsonResponse
     {
@@ -34,7 +39,7 @@ class PanierController
         $lignes = $em->getRepository(PanierLigne::class)->findBy(['panier' => $panier]);
 
         $resultat = [];
-        $total = 0;
+        $lignesPourTotal = [];
 
         foreach ($lignes as $ligne) {
             $declinaison = $ligne->getDeclinaison();
@@ -54,10 +59,13 @@ class PanierController
                 'quantite'       => $ligne->getQuantite(),
             ];
 
-            $total += $prix * $quantite;
+            $lignesPourTotal[] = ['prix' => $declinaison->getPrix(), 'quantite' => $quantite];
         }
 
-        return ['lignes' => $resultat, 'total' => round($total, 2)];
+        // Même calcul en centimes que pour la commande
+        $totalCentimes = $this->calculateur->total($lignesPourTotal);
+
+        return ['lignes' => $resultat, 'total' => (float) $this->calculateur->formater($totalCentimes)];
     }
 
     #[Route('/api/panier/lignes', methods: ['POST'])]
@@ -243,7 +251,7 @@ class PanierController
                 $ligne->setPanier($panier);
                 $ligne->setDeclinaison($declinaison);
                 $em->persist($ligne);
-                $lignesParDeclinaison[$item['id_declinaison']] = $ligne; 
+                $lignesParDeclinaison[$item['id_declinaison']] = $ligne;
             }
             $ligne->setQuantite($nouvelleQuantite);
         }
