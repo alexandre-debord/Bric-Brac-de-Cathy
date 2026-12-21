@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { CartProvider } from 'react-use-cart'
 import { AuthProvider } from './context/AuthContext'
+import './css/Effets.css'
 
 // Nettoie un panier corrompu AVANT que CartProvider ne le lise
 // (la bibliothèque fait un JSON.parse sans protection au démarrage).

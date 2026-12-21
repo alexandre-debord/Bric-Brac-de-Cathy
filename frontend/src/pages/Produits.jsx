@@ -5,6 +5,7 @@ import ProduitCard from '../components/ProduitCard';
 import { apiFetch } from '../utils/apiFetch';
 import { urlImageProduit } from '../utils/urlImageProduit';
 import { resumePrix } from '../utils/resumePrix';
+import Apparition from '../components/Apparition';
 import '../css/Catalogue.css';
 
 export const Produits = () => {
@@ -85,10 +86,11 @@ export const Produits = () => {
           <p className="catalogue-vide">Aucune pièce dans cette catégorie.</p>
         ) : (
           <ul className="catalogue-grille">
-            {produitsAffiches.map((produit) => {
+            {produitsAffiches.map((produit, index) => {
               const infosPrix = resumePrix(produit.declinaisons);
               return (
-                <li key={produit.id}>
+                // Décalage par position dans la rangée (4 colonnes au maximum)
+                <Apparition as="li" key={produit.id} delai={(index % 4) * 80}>
                   <ProduitCard
                     id={produit.id}
                     nomDuProduit={produit.nomDuProduit}
@@ -97,7 +99,7 @@ export const Produits = () => {
                     prix={infosPrix?.min}
                     prixDes={infosPrix?.plusieursPrix}
                   />
-                </li>
+                </Apparition>
               );
             })}
           </ul>

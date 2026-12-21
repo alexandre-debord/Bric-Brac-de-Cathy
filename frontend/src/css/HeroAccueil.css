@@ -44,14 +44,18 @@
   padding: 0.6rem 1.6rem;
   text-decoration: none;
   font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .hero-bouton:hover,
 .hero-bouton:focus-visible {
   background: var(--creme);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
 }
 
 .hero-image {
   height: 18rem;
+  overflow: hidden; /* le zoom de l'image ne déborde pas */
 }
 .hero-image img {
   width: 100%;
@@ -74,5 +78,73 @@
 @media (min-width: 992px) {
   .hero-texte {
     padding: 4rem 5rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Entrée de l'accueil, au chargement de la page
+   --ordre (donné dans le JSX) décale chaque élément de 0,15 s.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Une ligne du titre = un masque ; le texte glisse depuis le bas */
+.hero-ligne {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em; /* pour ne pas couper les jambages (le « q » de « Brac »…) */
+}
+
+.hero-ligne > span,
+.hero-ligne > em {
+  display: inline-block;
+  animation: hero-glisse 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--ordre) * 0.15s);
+}
+
+@keyframes hero-glisse {
+  from { transform: translateY(105%); }
+  to   { transform: none; }
+}
+
+/* Surtitre, texte et bouton : simple fondu en montant */
+.hero-entree {
+  animation: hero-fondu 0.8s ease both;
+  animation-delay: calc(var(--ordre) * 0.15s);
+}
+
+@keyframes hero-fondu {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* La surtitre garde son opacité de 0.8 à la fin */
+.hero-surtitre.hero-entree {
+  animation-name: hero-fondu-surtitre;
+}
+
+@keyframes hero-fondu-surtitre {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 0.8; transform: none; }
+}
+
+/* Image : léger zoom arrière, comme une caméra qui recule */
+.hero-image img {
+  animation: hero-image 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes hero-image {
+  from { opacity: 0; transform: scale(1.08); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ligne > span,
+  .hero-ligne > em,
+  .hero-entree,
+  .hero-image img {
+    animation: none;
+  }
+  .hero-bouton:hover,
+  .hero-bouton:focus-visible {
+    transform: none;
   }
 }
