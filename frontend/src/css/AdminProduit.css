@@ -1,0 +1,138 @@
+/* Sections « Couleurs, prix et stock » et « Photos » de la fiche produit admin */
+
+/* ─── Déclinaisons ─── */
+
+.decl-table input {
+  max-width: 120px;
+}
+
+.decl-table td {
+  vertical-align: middle;
+}
+
+.decl-ajout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--bordure);
+}
+
+@media (max-width: 767px) {
+  .decl-ajout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .decl-ajout .decl-couleur,
+  .decl-ajout .decl-bouton {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Le bouton s'aligne avec les champs (sous les libellés) */
+.decl-bouton {
+  padding-top: 2rem;
+}
+
+@media (max-width: 767px) {
+  .decl-bouton {
+    padding-top: 0;
+  }
+}
+
+/* ─── Photos ─── */
+
+.photos-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--creme-fonce);
+  border: 1px solid var(--bordure);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-principale {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--bordeaux);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.photo-supprimer {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: #b3261e;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.photo-supprimer:hover:not(:disabled) {
+  background: #b3261e;
+  color: #fff;
+}
+
+/* Zone de dépôt */
+.photos-depot {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 1.5px dashed var(--bordure);
+  border-radius: 8px;
+  text-align: center;
+  color: var(--texte-doux);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.photos-depot:hover,
+.photos-depot.survol {
+  border-color: var(--bordeaux);
+  background: var(--creme);
+}
+
+.photos-depot strong {
+  color: var(--bordeaux);
+}
+
+/* Le vrai champ fichier reste accessible au clavier, mais invisible */
+.photos-depot input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.photos-depot:focus-within {
+  outline: 2px solid var(--bordeaux);
+  outline-offset: 3px;
+}

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useApi } from '../../hooks/useApi';
 import { Form, Spinner, Alert } from 'react-bootstrap';
+import GestionDeclinaisons from '../../components/admin/GestionDeclinaisons';
+import GestionPhotos from '../../components/admin/GestionPhotos';
 
 export default function AdminProduitForm() {
     const { id } = useParams();
@@ -15,6 +17,8 @@ export default function AdminProduitForm() {
     const [categorie, setCategorie] = useState('');
 
     const [categories, setCategories] = useState([]);
+    // Le produit tel que chargé (avec ses déclinaisons et ses photos), en modification seulement
+    const [produitCharge, setProduitCharge] = useState(null);
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState(null);
     const [erreursChamps, setErreursChamps] = useState({});
@@ -37,6 +41,8 @@ export default function AdminProduitForm() {
         Promise.all([promesseCategories, promesseProduit])
             .then(([donneesCategories, donneesProduit]) => {
                 setCategories(donneesCategories.data);
+
+                setProduitCharge(donneesProduit);
 
                 if (donneesProduit) {
                     setNom(donneesProduit.nomDuProduit ?? '');
@@ -206,6 +212,24 @@ export default function AdminProduitForm() {
                     </button>
                 </Form>
             </div>
+
+            {/* Couleurs et photos : seulement une fois le produit créé (il faut son id) */}
+            {estModification && produitCharge && (
+                <>
+                    {/* key : si on passe à un autre produit, les sections repartent de zéro */}
+                    <GestionDeclinaisons
+                        key={`decl-${produitCharge.id}`}
+                        idProduit={produitCharge.id}
+                        declinaisonsInitiales={produitCharge.declinaisons}
+                    />
+                    <GestionPhotos
+                        key={`photos-${produitCharge.id}`}
+                        idProduit={produitCharge.id}
+                        nomProduit={produitCharge.nomDuProduit}
+                        imagesInitiales={produitCharge.images}
+                    />
+                </>
+            )}
 
             {/* Insertion de la Zone de danger uniquement en édition */}
             {estModification && (

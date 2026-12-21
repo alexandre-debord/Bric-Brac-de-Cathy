@@ -7,17 +7,20 @@ export class ErreurApi extends Error {
 }
 
 export async function apiFetch(chemin, { method = 'GET', corps, token } = {}) {
+  // Un FormData (envoi de fichier) part tel quel : c'est le navigateur qui écrit
+  // le Content-Type "multipart/form-data" avec sa délimitation. Le reste part en JSON.
+  const estFormulaire = corps instanceof FormData;
+
   const headers = {};
-  if (corps !== undefined) headers['Content-Type'] = 'application/json';
+  if (corps !== undefined && !estFormulaire) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
+
+  let body;
+  if (corps !== undefined) body = estFormulaire ? corps : JSON.stringify(corps);
 
   let reponse;
   try {
-    reponse = await fetch(`${import.meta.env.VITE_API_URL}${chemin}`, {
-      method,
-      headers,
-      body: corps !== undefined ? JSON.stringify(corps) : undefined,
-    });
+    reponse = await fetch(`${import.meta.env.VITE_API_URL}${chemin}`, { method, headers, body });
   } catch {
     // fetch ne rejette QUE si la requête n'a pas pu partir ou aboutir (serveur arrêté, CORS…)
     throw new ErreurApi('Impossible de contacter le serveur.', 0);
