@@ -17,7 +17,7 @@ class ProduitController
     #[Route('/api/produits', methods: ['POST'])]
     public function produit(Request $request, EntityManagerInterface $em, ValidatorInterface $validator): JsonResponse
     {
-        // Étape 1 : JSON invalide → 400
+        //JSON invalide → 400
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             return new JsonResponse(['error' => 'Corps de requête JSON invalide.'], 400);
@@ -32,7 +32,7 @@ class ProduitController
             return $erreur;
         }
 
-        // Étape 5 : persist, flush, puis 201 avec l'id explicite
+        //persist, flush, puis 201 avec l'id explicite
         $em->persist($produit);
         $em->flush();
 
@@ -44,28 +44,28 @@ class ProduitController
     #[Route('/api/produits/{id}', methods: ['PUT'], requirements: ['id' => '\d+'])]
     public function updateProduit(int $id, Request $request, EntityManagerInterface $em, ValidatorInterface $validator): JsonResponse
     {
-        // 1. Contrôle du JSON
+        //Contrôle du JSON
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             return new JsonResponse(['error' => 'Corps de requête JSON invalide.'], 400);
         }
 
-        // 2. Recherche du produit existant
+        //Recherche du produit existant
         $produit = $em->getRepository(Produit::class)->find($id);
         if ($produit === null) {
             return new JsonResponse(['error' => 'Produit introuvable.'], 404);
         }
 
-        // 3. Appel de la validation et du remplissage partagé
+        //Appel de la validation et du remplissage partagé
         $erreur = $this->remplirEtValider($produit, $data, $em, $validator);
         if ($erreur !== null) {
             return $erreur;
         }
 
-        // 4. Enregistrement (Seulement flush car Doctrine suit déjà l'entité)
+        //Enregistrement (Seulement flush car Doctrine suit déjà l'entité)
         $em->flush();
 
-        // 5. Retourne 200 avec l'id explicite
+        // Retourne 200 avec l'id explicite
         return new JsonResponse([
             'id' => $produit->getId()
         ], 200);
@@ -74,13 +74,13 @@ class ProduitController
     #[Route('/api/produits/{id}', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function deleteProduit(int $id, EntityManagerInterface $em): JsonResponse
     {
-        // 1. Recherche du produit
+        //Recherche du produit
         $produit = $em->getRepository(Produit::class)->find($id);
         if ($produit === null) {
             return new JsonResponse(['error' => 'Produit introuvable.'], 404);
         }
 
-        // 2. Vérifier : le produit a-t-il déjà été vendu ?
+        //Vérifier : le produit a-t-il déjà été vendu ?
         foreach ($produit->getDeclinaisons() as $declinaison) {
             $ligne = $em->getRepository(LigneDeCommande::class)->findOneBy(['declinaison' => $declinaison]);
             if ($ligne !== null) {
@@ -88,7 +88,7 @@ class ProduitController
             }
         }
 
-        // 3. Nettoyer : retirer le produit des paniers
+        //Nettoyer : retirer le produit des paniers
         foreach ($produit->getDeclinaisons() as $declinaison) {
             $lignesPanier = $em->getRepository(PanierLigne::class)->findBy(['declinaison' => $declinaison]);
             foreach ($lignesPanier as $lignePanier) {
@@ -96,7 +96,7 @@ class ProduitController
             }
         }
 
-        // 4. Suppression (déclinaisons et images supprimées par la cascade)
+        //Suppression (déclinaisons et images supprimées par la cascade)
         $em->remove($produit);
         $em->flush();
 
@@ -104,17 +104,16 @@ class ProduitController
         return new JsonResponse(null, 204);
     }
 
-    /**
-     * Vérifie les données, remplit le produit et le valide.
-     * Renvoie une réponse d'erreur, ou null si tout est correct.
-     */
+
     private function remplirEtValider(
         Produit $produit,
         array $data,
         EntityManagerInterface $em,
         ValidatorInterface $validator
     ): ?JsonResponse {
-        // 1. Catégorie présente et entière, puis existante
+
+        //Catégorie présente et entière, puis existante
+
         if (!isset($data['categorie']) || !is_int($data['categorie'])) {
             return new JsonResponse([
                 'errors' => [
@@ -132,7 +131,7 @@ class ProduitController
             ], 400);
         }
 
-        // 2. NomDuProduit et description sont bien des textes (harmonisé avec [] =)
+        //NomDuProduit et description sont bien des textes (harmonisé avec [] =)
         $errorsType = [];
         if (isset($data['nomDuProduit']) && !is_string($data['nomDuProduit'])) {
             $errorsType['nomDuProduit'] = 'Le format du nom est invalide.';
@@ -145,12 +144,12 @@ class ProduitController
             return new JsonResponse(['errors' => $errorsType], 400);
         }
 
-        // 3. Remplir le produit : nom, description, catégorie
+        //Remplir le produit : nom, description, catégorie
         $produit->setNomDuProduit($data['nomDuProduit'] ?? '');
         $produit->setDescription($data['description'] ?? '');
         $produit->setCategorie($categorie);
 
-        // 4. Valider l'entité via le Validator de Symfony
+        //Valider l'entité via le Validator de Symfony
         $violations = $validator->validate($produit);
         if (count($violations) > 0) {
             $formattedErrors = [];
@@ -167,7 +166,7 @@ class ProduitController
     #[Route('/api/produits/{id}/actif', methods: ['PATCH'], requirements: ['id' => '\d+'])]
     public function changerActif(int $id, Request $request, EntityManagerInterface $em): JsonResponse
     {
-        // 1. Contrôle du JSON
+        //Contrôle du JSON
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             return new JsonResponse(['error' => 'Corps de requête JSON invalide.'], 400);
@@ -181,7 +180,7 @@ class ProduitController
             ], 400);
         }
 
-        // 2. Recherche du produit existant
+        // Recherche du produit existant
         $produit = $em->getRepository(Produit::class)->find($id);
         if ($produit === null) {
             return new JsonResponse(['error' => 'Produit introuvable.'], 404);
@@ -192,7 +191,7 @@ class ProduitController
 
 
 
-        // 5. Retourne 200 avec l'id explicite
+        //Retourne 200 avec l'id explicite
         return new JsonResponse([
             'id' => $produit->getId(),
             'actif' => $produit->isActif()

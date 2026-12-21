@@ -27,7 +27,7 @@ class ImageController
             return new JsonResponse(['error' => 'Veuillez envoyer une image.'], 400);
         }
 
-                // 1 bis. L'envoi s'est-il bien passé côté PHP ?
+        // L'envoi s'est-il bien passé côté PHP 
         if (!$file->isValid()) {
             return new JsonResponse(['error' => 'L’envoi de l’image a échoué.'], 400);
         }
