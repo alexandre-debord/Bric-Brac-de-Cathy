@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useApi } from '../../hooks/useApi';
-import { Spinner, Alert, Table, Form, Pagination, Button } from 'react-bootstrap';
+import { Spinner, Alert, Table, Form, Button } from 'react-bootstrap';
 import { Search } from 'react-bootstrap-icons';
 import { resumePrix } from '../../utils/resumePrix';
 import { formaterPrix } from '../../utils/formaterPrix';
 import { urlImageProduit } from '../../utils/urlImageProduit';
 import { Link } from 'react-router-dom';
+import PaginationAdmin from '../../components/admin/PaginationAdmin';
 
-const PAR_PAGE = 10;
+const PAR_PAGE = 5;
 const SEUIL_STOCK_BAS = 2;
+
+// Minuscules et sans accents : « bracelet » trouve « Bracélet », « boucle » trouve « Boucles »
+function normaliser(texte) {
+  return (texte ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
 
 function stockTotal(produit) {
   if (!produit?.declinaisons || !Array.isArray(produit.declinaisons)) {
@@ -60,20 +66,18 @@ export default function AdminProduits() {
   }, [callApi]);
 
   const produitsFiltres = produits.filter((produit) => {
-    const correspondTexte = produit.nomDuProduit
-      ?.toLowerCase()
-      .includes(recherche.toLowerCase());
+    const correspondTexte = normaliser(produit.nomDuProduit).includes(normaliser(recherche).trim());
 
     const correspondCategorie = !categorie || produit.categorie?.id === Number(categorie);
 
     return correspondTexte && correspondCategorie;
   });
 
-  const nombrePages = Math.ceil(produitsFiltres.length / PAR_PAGE) || 1;
-
-  const debut = (page - 1) * PAR_PAGE;
-  const fin = debut + PAR_PAGE;
-  const produitsPage = produitsFiltres.slice(debut, fin);
+  // Si la page demandée n'existe plus, on se place sur la dernière
+  const nombrePages = Math.max(1, Math.ceil(produitsFiltres.length / PAR_PAGE));
+  const pageActuelle = Math.min(page, nombrePages);
+  const debut = (pageActuelle - 1) * PAR_PAGE;
+  const produitsPage = produitsFiltres.slice(debut, debut + PAR_PAGE);
 
   const categoriesMap = new Map();
   produits.forEach((p) => {
@@ -255,27 +259,12 @@ export default function AdminProduits() {
             </tbody>
           </Table>
 
-          {/* Pied : compteur + pagination */}
-          <div className="admin-pied-tableau">
-            <span className="admin-texte-doux">
-              Affichage de {debut + 1} à {Math.min(fin, produitsFiltres.length)} sur {produitsFiltres.length} produits
-            </span>
-            {nombrePages > 1 && (
-              <Pagination size="sm" className="admin-pagination mb-0">
-                <Pagination.Prev disabled={page === 1} onClick={() => setPage(page - 1)}>
-                  Précédent
-                </Pagination.Prev>
-                {Array.from({ length: nombrePages }, (_, i) => i + 1).map((n) => (
-                  <Pagination.Item key={n} active={n === page} onClick={() => setPage(n)}>
-                    {n}
-                  </Pagination.Item>
-                ))}
-                <Pagination.Next disabled={page === nombrePages} onClick={() => setPage(page + 1)}>
-                  Suivant
-                </Pagination.Next>
-              </Pagination>
-            )}
-          </div>
+          <PaginationAdmin
+            page={pageActuelle}
+            nombrePages={nombrePages}
+            onChange={setPage}
+            resume={`${debut + 1} à ${debut + produitsPage.length} sur ${produitsFiltres.length} produit${produitsFiltres.length > 1 ? 's' : ''}`}
+          />
         </div>
       )}
     </>
