@@ -29,12 +29,13 @@ export default function FormulaireAdresse({ onCreee, onAnnuler }) {
     }
 
     return (
-        <Form onSubmit={handleSubmit} className="border rounded p-3 mt-3">
+        <Form onSubmit={handleSubmit} className="cmd-formulaire-adresse">
             {erreur && <Alert variant="danger">{erreur}</Alert>}
 
             <Form.Group className="mb-3" controlId="rue">
-                <Form.Label>Rue</Form.Label>
+                <Form.Label>Numéro et rue</Form.Label>
                 <Form.Control required maxLength={255} autoComplete="street-address"
+                    placeholder="12 rue des Artisans"
                     value={rue} onChange={(e) => setRue(e.target.value)} />
             </Form.Group>
 
@@ -62,8 +63,8 @@ export default function FormulaireAdresse({ onCreee, onAnnuler }) {
             </Form.Group>
 
             <div className="d-flex gap-2">
-                <Button type="submit" variant="danger" disabled={envoi}>
-                    {envoi ? 'Enregistrement…' : 'Enregistrer'}
+                <Button type="submit" variant="bordeaux" disabled={envoi}>
+                    {envoi ? 'Enregistrement…' : 'Enregistrer l’adresse'}
                 </Button>
                 <Button type="button" variant="outline-secondary" onClick={onAnnuler}>
                     Annuler

@@ -1,0 +1,275 @@
+/* ═══════════════════════════════════════════════════════════════
+   Page « Finaliser ma commande »
+   Ordinateur : adresses à gauche, récapitulatif collant à droite.
+   Mobile : tout sur une colonne, le bouton reste en bas.
+   ═══════════════════════════════════════════════════════════════ */
+
+.cmd-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px) 16px;
+}
+
+.cmd-titre {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  margin: 8px 0 20px;
+}
+
+/* ─── Étapes : Panier → Livraison → Paiement ─── */
+
+.cmd-etapes {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.cmd-etapes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmd-etapes .num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--bordure);
+  background: var(--blanc);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.cmd-etapes .fait .num {
+  background: var(--creme-fonce);
+  color: var(--bordeaux);
+}
+
+.cmd-etapes .actuelle {
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.cmd-etapes .actuelle .num {
+  background: var(--bordeaux);
+  border-color: var(--bordeaux);
+  color: var(--blanc);
+}
+
+/* ─── Grille ─── */
+
+.cmd-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .cmd-grille {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 32px;
+  }
+
+  .cmd-recap {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.cmd-carte {
+  background: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.cmd-carte-titre {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 1.35rem;
+  margin: 0 0 16px;
+}
+
+/* ─── Adresses : des cartes cliquables ─── */
+
+.cmd-adresses {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.cmd-adresse {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1.5px solid var(--bordure);
+  border-radius: 10px;
+  background: var(--blanc);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.cmd-adresse:hover {
+  border-color: var(--accent);
+}
+
+.cmd-adresse.choisie {
+  border-color: var(--bordeaux);
+  background: var(--creme);
+}
+
+/* Le vrai bouton radio reste, pour le clavier et les lecteurs d'écran */
+.cmd-adresse input {
+  margin-top: 4px;
+  accent-color: var(--bordeaux);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.cmd-adresse-ligne {
+  display: block;
+  line-height: 1.45;
+}
+
+.cmd-adresse-ligne.doux {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+/* Bouton « + Ajouter une adresse » en pointillés */
+.cmd-ajouter {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1.5px dashed var(--bordure);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bordeaux);
+  font-weight: 600;
+}
+
+.cmd-ajouter:hover {
+  border-color: var(--bordeaux);
+  background: var(--creme);
+}
+
+/* Formulaire d'adresse affiché dans la page */
+.cmd-formulaire-adresse {
+  margin-top: 12px;
+  padding: 18px;
+  border: 1.5px solid var(--bordure);
+  border-radius: 10px;
+  background: var(--creme);
+}
+
+.cmd-formulaire-adresse .form-control {
+  background: var(--blanc);
+  border-color: var(--bordure);
+}
+
+.cmd-formulaire-adresse .form-control:focus,
+.cmd-page .form-control:focus {
+  border-color: var(--bordeaux);
+  box-shadow: 0 0 0 0.2rem rgba(110, 18, 32, 0.15);
+}
+
+/* ─── Récapitulatif ─── */
+
+.cmd-articles {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.cmd-article {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.cmd-article-image {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: var(--creme-fonce);
+}
+
+.cmd-article-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Pastille de quantité sur la miniature */
+.cmd-article-qte {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--texte-doux);
+  color: var(--blanc);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cmd-article-nom {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cmd-article-couleur {
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
+
+.cmd-prix {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmd-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 16px;
+  border-top: 1px solid var(--bordure);
+  margin-bottom: 20px;
+}
+
+.cmd-total strong {
+  font-size: 1.35rem;
+}
+
+.cmd-bouton {
+  padding: 0.85rem;
+}
+
+.cmd-aide {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
