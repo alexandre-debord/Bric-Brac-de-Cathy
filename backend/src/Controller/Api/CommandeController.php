@@ -178,19 +178,33 @@ class CommandeController
         $data = [];
 
 
+        $estAdmin = $authChecker->isGranted('ROLE_ADMIN');
+
         foreach ($commandes as $commande) {
             $nombreArticles = 0;
             foreach ($commande->getLignesCommande() as $ligne) {
                 $nombreArticles += $ligne->getQuantite();
             }
 
-            $data[] = [
+            $ligneCommande = [
                 'id'              => $commande->getId(),
                 'date'            => $commande->getDateCommande()->format(\DateTimeInterface::ATOM),
                 'statut'          => $commande->getStatutCommande(),
-                'total_ht'           => $commande->getTotalHt(),
+                'total_ht'        => $commande->getTotalHt(),
                 'nombre_articles' => $nombreArticles,
             ];
+
+            // Seul l'admin a besoin de savoir à qui est la commande (un client ne voit que les siennes)
+            if ($estAdmin) {
+                $client = $commande->getUtilisateur();
+                $ligneCommande['client'] = [
+                    'nom'    => $client->getNom(),
+                    'prenom' => $client->getPrenom(),
+                    'email'  => $client->getEmail(),
+                ];
+            }
+
+            $data[] = $ligneCommande;
         }
 
         return new JsonResponse($data, 200);
