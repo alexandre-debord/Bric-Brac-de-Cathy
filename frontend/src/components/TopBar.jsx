@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Container, Row, Col, Nav, Offcanvas } from 'react-bootstrap';
 import { List, Bag } from 'react-bootstrap-icons';
 import { NavLink } from 'react-router-dom';
@@ -14,6 +14,19 @@ import '../css/TopBar.css';
 const TopBar = () => {
     const [showMenu, setShowMenu] = useState(false);
     const { totalItems } = usePanier();
+
+    // Rebond du panier : à chaque fois que le nombre d'articles AUGMENTE,
+    // on incrémente « rebond ». Il sert de key : React recrée les éléments
+    // et l'animation CSS repart de zéro, même pour deux ajouts rapides.
+    const [rebond, setRebond] = useState(0);
+    const totalPrecedent = useRef(totalItems);
+
+    useEffect(() => {
+        if (totalItems > totalPrecedent.current) {
+            setRebond((n) => n + 1);
+        }
+        totalPrecedent.current = totalItems;
+    }, [totalItems]);
 
     const { estConnecte, deconnexion, estAdmin } = useAuth();
 
@@ -62,8 +75,8 @@ const TopBar = () => {
                             <div className="topbar-right">
 
                                 {estConnecte ? (
-                                    <Nav.Link as="button" type="button" className="topbar-link d-none d-lg-inline" onClick={deconnexion}>
-                                        Déconnexion
+                                    <Nav.Link as={NavLink} className="topbar-link d-none d-lg-inline" to="/compte">
+                                        Mon compte
                                     </Nav.Link>
                                 ) : (
                                     <Nav.Link as={NavLink} className="topbar-link d-none d-lg-inline" to="/connexion">
@@ -79,8 +92,11 @@ const TopBar = () => {
                                     to="/panier"
                                     aria-label={`Panier, ${totalItems} article(s)`}
                                 >
-                                    <Bag size={18} />
-                                    <span className="d-none d-sm-inline ms-1">Panier</span> ({totalItems})
+                                    <Bag size={18} key={`sac-${rebond}`} className={`topbar-sac${rebond ? ' rebond' : ''}`} />
+                                    <span className="d-none d-sm-inline ms-1">Panier</span>{' '}
+                                    <span key={`compteur-${rebond}`} className={`topbar-compteur${rebond ? ' rebond' : ''}`}>
+                                        ({totalItems})
+                                    </span>
                                 </Nav.Link>
                             </div>
                         </Col>
@@ -115,6 +131,13 @@ const TopBar = () => {
                                 La Boutique
                             </Nav.Link>
                         </li>
+                        {estConnecte && (
+                            <li className="offcanvas-menu-item">
+                                <Nav.Link as={NavLink} to="/compte" className="offcanvas-menu-link" onClick={handleClose}>
+                                    Mon compte
+                                </Nav.Link>
+                            </li>
+                        )}
                         <li className="offcanvas-menu-item">
                             {estConnecte ? (
                                 <Nav.Link as="button" type="button" className="offcanvas-menu-link"

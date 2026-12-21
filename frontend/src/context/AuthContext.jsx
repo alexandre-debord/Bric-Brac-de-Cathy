@@ -84,7 +84,8 @@ export function AuthProvider({ children }) {
     const estAdmin = utilisateur?.roles?.includes('ROLE_ADMIN') ?? false;
 
     return (
-        <AuthContext.Provider value={{ token, estConnecte: Boolean(token), connexion, deconnexion, estAdmin, utilisateur, chargementUtilisateur }}>
+        <AuthContext.Provider value={{ token, estConnecte: Boolean(token), connexion, deconnexion, estAdmin, utilisateur,
+         chargementUtilisateur, majUtilisateur: setUtilisateur }}>
             {children}
         </AuthContext.Provider>
     );

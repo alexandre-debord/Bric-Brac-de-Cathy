@@ -1,0 +1,291 @@
+/* ═══════════════════════════════════════════════════════════════
+   Espace client « Mon compte »
+   Ordinateur : menu à gauche, contenu à droite.
+   Mobile : menu en onglets défilants au-dessus du contenu.
+   ═══════════════════════════════════════════════════════════════ */
+
+.compte-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px) 16px;
+}
+
+.compte-titre {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  margin: 8px 0 28px;
+}
+
+.compte-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .compte-grille {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+/* ─── Menu ─── */
+
+.compte-menu {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin: 0;
+  list-style: none;
+  padding-left: 0;
+}
+
+@media (min-width: 992px) {
+  .compte-menu {
+    flex-direction: column;
+    overflow: visible;
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.compte-menu a,
+.compte-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  white-space: nowrap;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--texte);
+  text-decoration: none;
+  font-weight: 500;
+  text-align: left;
+}
+
+.compte-menu a:hover,
+.compte-menu button:hover {
+  background: var(--creme-fonce);
+}
+
+.compte-menu a.active {
+  background: var(--blanc);
+  border-color: var(--bordure);
+  color: var(--bordeaux);
+  font-weight: 600;
+}
+
+.compte-menu .compte-deconnexion {
+  color: var(--texte-doux);
+}
+
+/* ─── Cartes ─── */
+
+.compte-carte {
+  background: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.compte-carte + .compte-carte {
+  margin-top: 20px;
+}
+
+.compte-carte-titre {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 1.35rem;
+  margin: 0 0 6px;
+}
+
+.compte-carte-aide {
+  color: var(--texte-doux);
+  margin-bottom: 20px;
+}
+
+.compte-page .form-control {
+  background: var(--creme);
+  border-color: var(--bordure);
+}
+
+.compte-page .form-control:focus {
+  background: var(--blanc);
+  border-color: var(--bordeaux);
+  box-shadow: 0 0 0 0.2rem rgba(110, 18, 32, 0.15);
+}
+
+.compte-page .form-control:disabled {
+  color: var(--texte-doux);
+}
+
+/* ─── Commandes ─── */
+
+.compte-commandes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.compte-commande {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--blanc);
+  color: var(--texte);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.compte-commande:hover {
+  border-color: var(--bordeaux);
+  color: var(--texte);
+  transform: translateY(-1px);
+}
+
+.compte-commande-num {
+  font-weight: 600;
+}
+
+.compte-commande-meta {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.compte-commande-total {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pastille de statut */
+.compte-statut {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--creme-fonce);
+  color: var(--texte);
+}
+
+.compte-statut--en_attente_paiement { background: #fdf0d5; color: #7a5200; }
+.compte-statut--payee              { background: #e7f1fb; color: #1d4f86; }
+.compte-statut--expediee           { background: #e5f4e4; color: #2e6b3f; }
+.compte-statut--annulee            { background: #efefef; color: #555;    }
+
+/* ─── Détail d'une commande ─── */
+
+.compte-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.compte-lignes {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.compte-lignes th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texte-doux);
+  border-bottom: 1px solid var(--bordure);
+  padding: 8px 0;
+}
+
+.compte-lignes td {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: top;
+}
+
+.compte-lignes .num {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 12px;
+}
+
+.compte-total-ligne {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 14px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* ─── Adresses ─── */
+
+.compte-adresses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.compte-adresse {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--blanc);
+}
+
+.compte-adresse-ligne {
+  display: block;
+  line-height: 1.45;
+}
+
+.compte-adresse-ligne.doux {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.compte-ajouter {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 140px;
+  border: 1.5px dashed var(--bordure);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--bordeaux);
+  font-weight: 600;
+}
+
+.compte-ajouter:hover {
+  border-color: var(--bordeaux);
+  background: var(--creme);
+}
+
+.compte-vide {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--texte-doux);
+}
+
+.compte-commande-fleche {
+  justify-self: end;
+  color: var(--texte-doux);
+}
