@@ -1,0 +1,70 @@
+/* Pagination de l'admin : centrée, pastilles rondes, page active en bordeaux */
+
+.pagination-admin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px 16px;
+  border-top: 1px solid var(--bordure);
+}
+
+.pagination-admin ul {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pagination-admin button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texte);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.pagination-admin button:hover:not(:disabled) {
+  background: var(--creme-fonce);
+  color: var(--bordeaux);
+}
+
+.pagination-admin button[aria-current='page'] {
+  background: var(--bordeaux);
+  color: var(--blanc);
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(110, 18, 32, 0.25);
+}
+
+.pagination-admin .fleche {
+  border: 1px solid var(--bordure);
+  background: var(--blanc);
+  padding: 0;
+  width: 36px;
+}
+
+.pagination-admin .fleche:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pagination-admin .trou {
+  min-width: 20px;
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+.pagination-admin .resume {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}

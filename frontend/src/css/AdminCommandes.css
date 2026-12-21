@@ -1,0 +1,68 @@
+/* Dossiers de commandes (onglets par statut) */
+
+.dossiers {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 4px;
+  margin: 0 0 1rem;
+  list-style: none;
+}
+
+.dossiers button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  background: var(--blanc);
+  color: var(--texte);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.dossiers button:hover {
+  border-color: var(--bordeaux);
+}
+
+.dossiers button[aria-pressed='true'] {
+  background: var(--bordeaux);
+  border-color: var(--bordeaux);
+  color: var(--blanc);
+}
+
+/* Le nombre de commandes dans le dossier */
+.dossiers .compte {
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--creme-fonce);
+  color: var(--texte);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.dossiers button[aria-pressed='true'] .compte {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--blanc);
+}
+
+/* Pastille « à faire » sur le dossier À expédier */
+.dossiers .urgent {
+  background: #f9eeda;
+  color: #7a5200;
+}
+
+.cmd-client-nom {
+  font-weight: 600;
+}
+
+.cmd-client-email {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
