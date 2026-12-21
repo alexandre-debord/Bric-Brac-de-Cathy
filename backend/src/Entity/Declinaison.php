@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Delete;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ApiResource(
     operations: [
@@ -22,7 +23,13 @@ use ApiPlatform\Metadata\Delete;
     ]
 )]
 #[ORM\Entity]
-#[ORM\Table(name: "DECLINAISON")]
+#[ORM\Table(name: 'DECLINAISON')]
+#[ORM\UniqueConstraint(name: 'uniq_declinaison_produit_couleur', columns: ['id_produit', 'id_couleur'])]
+#[UniqueEntity(
+    fields: ['produit', 'couleur'],
+    message: 'Cette couleur existe déjà pour ce produit.',
+    errorPath: 'couleur'
+)]
 class Declinaison
 {
     #[ORM\Id]
