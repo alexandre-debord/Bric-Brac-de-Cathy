@@ -1,0 +1,10 @@
+Bonjour {{ prenom }},
+
+Bonne nouvelle : votre commande n°{{ commande.numero }} vient d'être expédiée.
+Elle sera livrée à l'adresse ci-dessous.
+
+{% include 'emails/_recapitulatif.txt.twig' %}
+
+Voir votre commande : {{ commande.lien }}
+
+Le Bric à Brac de Cathy

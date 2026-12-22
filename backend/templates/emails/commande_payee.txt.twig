@@ -1,0 +1,12 @@
+Bonjour {{ prenom }},
+
+Merci pour votre commande ! Le paiement de la commande n°{{ commande.numero }} du {{ commande.date }} a bien été reçu.
+Cathy prépare vos bijoux avec soin.
+
+{% include 'emails/_recapitulatif.txt.twig' %}
+
+Vous recevrez un nouvel email dès que votre colis sera parti.
+
+Suivre votre commande : {{ commande.lien }}
+
+Le Bric à Brac de Cathy

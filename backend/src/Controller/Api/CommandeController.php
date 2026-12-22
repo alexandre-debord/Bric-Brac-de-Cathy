@@ -15,6 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use App\Service\CalculateurTotal;
+use App\Service\EnvoiEmail;
 
 class CommandeController
 {
@@ -27,7 +28,7 @@ class CommandeController
     ];
 
     #[Route('/api/commandes/{id}/statut', methods: ['PATCH'], requirements: ['id' => '\d+'])]
-    public function changerStatut(int $id, Request $request, EntityManagerInterface $em, AuthorizationCheckerInterface $authChecker): JsonResponse
+    public function changerStatut(int $id, Request $request, EntityManagerInterface $em, AuthorizationCheckerInterface $authChecker, EnvoiEmail $envoiEmail): JsonResponse
     {
         // Réservé à l'admin : sinon 403 « Accès réservé à l'administrateur. »
         if (!$authChecker->isGranted('ROLE_ADMIN')) {
@@ -94,17 +95,26 @@ class CommandeController
             $commande->setStatutCommande($nouveauStatut);
             $em->flush();
             $conn->commit();
-
-            return new JsonResponse([
-                'id_commande' => $commande->getId(),
-                'statut'      => $commande->getStatutCommande(),
-            ], 200);
         } catch (\Throwable $e) {
             if ($conn->isTransactionActive()) {
                 $conn->rollBack();
             }
             throw $e;
         }
+
+        // Prévenir le client APRÈS le commit : un email ne doit jamais partir pour un
+        // changement annulé, et une panne d'envoi ne doit pas défaire le changement.
+        match ($nouveauStatut) {
+            'payee'    => $envoiEmail->commandePayee($commande),
+            'expediee' => $envoiEmail->commandeExpediee($commande),
+            'annulee'  => $envoiEmail->commandeAnnulee($commande),
+            default    => null,
+        };
+
+        return new JsonResponse([
+            'id_commande' => $commande->getId(),
+            'statut'      => $commande->getStatutCommande(),
+        ], 200);
     }
 
     #[Route('/api/commandes/{id}', methods: ['GET'], requirements: ['id' => '\d+'])]

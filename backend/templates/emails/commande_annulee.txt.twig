@@ -1,0 +1,10 @@
+Bonjour {{ prenom }},
+
+Votre commande n°{{ commande.numero }} du {{ commande.date }} a été annulée.
+
+{% include 'emails/_recapitulatif.txt.twig' %}
+
+Si vous aviez déjà réglé cette commande, vous serez remboursé(e).
+Pour toute question, écrivez-nous depuis la page contact : {{ lien_contact }}
+
+Le Bric à Brac de Cathy

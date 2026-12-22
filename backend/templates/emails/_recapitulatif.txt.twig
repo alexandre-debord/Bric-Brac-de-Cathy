@@ -1,0 +1,9 @@
+{% for ligne in commande.lignes %}
+- {{ ligne.produit }}{% if ligne.couleur %} ({{ ligne.couleur }}){% endif %} x {{ ligne.quantite }} : {{ ligne.sous_total }}
+{% endfor %}
+Total : {{ commande.total }}
+
+Livraison :
+{{ commande.adresse.rue }}
+{{ commande.adresse.code_postal }} {{ commande.adresse.ville }}
+{{ commande.adresse.pays }}

@@ -1,0 +1,18 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block contenu %}
+    <p style="margin:0 0 16px;">Bonjour {{ prenom }},</p>
+
+    <p style="margin:0 0 16px;">
+        Bonne nouvelle : votre commande <strong>n°{{ commande.numero }}</strong> vient d'être expédiée.
+        Elle sera livrée à l'adresse ci-dessous.
+    </p>
+
+    {% include 'emails/_recapitulatif.html.twig' %}
+
+    <p style="margin:24px 0;text-align:center;">
+        <a href="{{ commande.lien }}" style="display:inline-block;background:#6e1220;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;">
+            Voir ma commande
+        </a>
+    </p>
+{% endblock %}

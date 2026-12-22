@@ -1,0 +1,16 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block contenu %}
+    <p style="margin:0 0 16px;">Bonjour {{ prenom }},</p>
+
+    <p style="margin:0 0 16px;">
+        Votre commande <strong>n°{{ commande.numero }}</strong> du {{ commande.date }} a été annulée.
+    </p>
+
+    {% include 'emails/_recapitulatif.html.twig' %}
+
+    <p style="margin:0 0 16px;">
+        Si vous aviez déjà réglé cette commande, vous serez remboursé(e).
+        Pour toute question, écrivez-nous depuis la <a href="{{ lien_contact }}" style="color:#6e1220;">page contact</a>.
+    </p>
+{% endblock %}
