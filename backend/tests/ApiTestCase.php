@@ -13,29 +13,42 @@ abstract class ApiTestCase extends WebTestCase
     protected KernelBrowser $client;
     protected EntityManagerInterface $em;
     protected User $user;
+    protected string $motDePasse = 'MotDePasse123!';
 
-    /** Crée un utilisateur de test, le connecte, et garde le client, l'EntityManager et l'utilisateur */
-    protected function connecter(): void
+    /**
+     * Crée un utilisateur de test, le connecte, et garde le client, l'EntityManager et l'utilisateur.
+     * Avec $admin = true, l'utilisateur a le rôle ROLE_ADMIN.
+     */
+    protected function connecter(bool $admin = false): void
     {
         $this->client = static::createClient();
         $this->client->disableReboot();   // garde le même noyau (et la même base) entre les requêtes du test
         $container = static::getContainer();
         $this->em = $container->get(EntityManagerInterface::class);
-        $hasher = $container->get(UserPasswordHasherInterface::class);
 
-        $email = 'test_' . uniqid() . '@exemple.fr';
-        $motDePasse = 'MotDePasse123!';
+        $this->user = $this->creerUtilisateur($admin);
 
-        $this->user = new User();
-        $this->user->setEmail($email);
-        $this->user->setNom('Test');
-        $this->user->setPrenom('Test');
-        $this->user->setPassword($hasher->hashPassword($this->user, $motDePasse));
-        $this->em->persist($this->user);
+        $reponse = $this->json('POST', '/api/login_check', ['email' => $this->user->getEmail(), 'password' => $this->motDePasse]);
+        $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer ' . $reponse['token']);
+    }
+
+    /** Crée un utilisateur en base (sans le connecter), avec le mot de passe $this->motDePasse */
+    protected function creerUtilisateur(bool $admin = false): User
+    {
+        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+
+        $user = new User();
+        $user->setEmail('test_' . uniqid() . '@exemple.fr');
+        $user->setNom('Test');
+        $user->setPrenom('Test');
+        $user->setPassword($hasher->hashPassword($user, $this->motDePasse));
+        if ($admin) {
+            $user->setRole('ROLE_ADMIN');
+        }
+        $this->em->persist($user);
         $this->em->flush();
 
-        $reponse = $this->json('POST', '/api/login_check', ['email' => $email, 'password' => $motDePasse]);
-        $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer ' . $reponse['token']);
+        return $user;
     }
 
     /** Envoie une requête JSON et renvoie la réponse décodée */
