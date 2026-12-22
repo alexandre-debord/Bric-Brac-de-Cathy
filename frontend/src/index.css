@@ -1,4 +1,3 @@
-
 :root {
   /* Couleurs de marque */
   --bordeaux: #6E1220;        
@@ -80,4 +79,17 @@
   --bs-btn-disabled-color: var(--blanc);
   --bs-btn-focus-shadow-rgb: 110, 18, 32;
   letter-spacing: 0.08em;
+}
+
+/* Bouton secondaire : contour bordeaux (utilisé par Auth, Contact…) */
+.btn-contour-bordeaux {
+  --bs-btn-color: var(--bordeaux);
+  --bs-btn-border-color: var(--bordeaux);
+  --bs-btn-hover-bg: var(--bordeaux);
+  --bs-btn-hover-border-color: var(--bordeaux);
+  --bs-btn-hover-color: var(--blanc);
+  --bs-btn-active-bg: var(--bordeaux-fonce);
+  --bs-btn-active-border-color: var(--bordeaux-fonce);
+  --bs-btn-active-color: var(--blanc);
+  padding: 0.75rem;
 }

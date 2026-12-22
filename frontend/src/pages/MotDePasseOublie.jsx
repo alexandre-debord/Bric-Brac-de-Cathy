@@ -11,7 +11,6 @@ export default function MotDePasseOublie() {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState(null);
   const [confirmation, setConfirmation] = useState(null); // message du serveur une fois envoyé
-  const [lienTest, setLienTest] = useState(null);         // seulement en développement
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -24,12 +23,6 @@ export default function MotDePasseOublie() {
         corps: { email },
       });
       setConfirmation(data.message);
-
-      // En développement, l'API renvoie le jeton (en production : null).
-      // On affiche le lien pour pouvoir tester sans envoi d'email.
-      if (data.token) {
-        setLienTest(`/reinitialiser-mot-de-passe?token=${encodeURIComponent(data.token)}`);
-      }
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -58,13 +51,6 @@ export default function MotDePasseOublie() {
               <p className="auth-sous-titre">
                 Pensez à regarder dans vos courriers indésirables. Le lien est valable une heure.
               </p>
-
-              {lienTest && (
-                <Alert variant="warning" className="text-start small">
-                  <strong>Mode développement :</strong> aucun email n'est envoyé.{' '}
-                  <Link to={lienTest}>Ouvrir le lien de réinitialisation</Link>
-                </Alert>
-              )}
 
               <Link to="/connexion" className="btn btn-contour-bordeaux w-100">
                 Retour à la connexion
