@@ -41,7 +41,15 @@ security:
                 # et renvoie le JWT après une authentification réussie,
                 # le second formate l'échec en JSON plutôt qu'en page HTML.
                 success_handler: lexik_jwt_authentication.handler.authentication_success
-                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+                # Notre gestionnaire : 429 en français si trop de tentatives,
+                # sinon il passe la main à celui de Lexik (401 comme avant).
+                failure_handler: App\Security\EchecConnexionHandler
+            # Anti force brute : 5 essais ratés pour un même email depuis une même IP,
+            # puis blocage 15 minutes (et 25 essais par IP, tous emails confondus).
+            # Une connexion réussie remet le compteur à zéro.
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
 
         # FIREWALL 2 — consommation du token.
         # Couvre tout le reste de l'API. Authentifie en lisant l'en-tête
