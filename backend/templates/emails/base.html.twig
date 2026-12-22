@@ -1,0 +1,33 @@
+{# Mise en page commune à tous les emails (styles en ligne : beaucoup de messageries ignorent le CSS) #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Le Bric à Brac de Cathy</title>
+</head>
+<body style="margin:0;padding:0;background:#f6f1ea;font-family:Arial,Helvetica,sans-serif;color:#2b2420;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1ea;padding:24px 12px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden;">
+                    <tr>
+                        <td style="background:#6e1220;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:bold;">
+                            Le Bric à Brac de Cathy
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:28px;font-size:15px;line-height:1.6;">
+                            {% block contenu %}{% endblock %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:16px 28px;background:#faf7f2;font-size:12px;color:#7a6f68;">
+                            Cet email vous a été envoyé automatiquement, merci de ne pas y répondre.
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

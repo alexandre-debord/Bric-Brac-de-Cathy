@@ -24,7 +24,9 @@
         "symfony/expression-language": "8.1.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "8.1.*",
+        "symfony/mailer": "8.1.*",
         "symfony/mime": "8.1.*",
+        "symfony/monolog-bundle": "^4.1",
         "symfony/property-access": "8.1.*",
         "symfony/property-info": "8.1.*",
         "symfony/rate-limiter": "8.1.*",
@@ -84,7 +86,8 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.1.*",
+            "docker": false
         }
     },
     "require-dev": {

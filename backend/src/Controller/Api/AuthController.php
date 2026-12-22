@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 // \Symfony\Component\HttpFoundation\Request au lieu de Request.
 use App\Entity\ResetMdp;
 use App\Entity\User;
+use App\Service\EnvoiEmail;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -126,6 +127,7 @@ class AuthController extends AbstractController
     public function forgotPassword(
         Request $request,
         EntityManagerInterface $em,
+        EnvoiEmail $envoiEmail,
     ): JsonResponse {
 
         $data = json_decode($request->getContent(), true);
@@ -135,10 +137,6 @@ class AuthController extends AbstractController
         }
 
         $email = $data['email'] ?? null;
-
-        // $token est initialisé AVANT le if. Sans ça, la variable pourrait ne
-        // jamais exister au moment du return, ce qui provoquerait une notice PHP.
-        $token = null;
 
         if ($email) {
             $user = $em->getRepository(User::class)->findOneBy(['email' => $email]);
@@ -174,6 +172,9 @@ class AuthController extends AbstractController
 
                 $em->persist($reset);
                 $em->flush();
+
+                // Le jeton EN CLAIR part uniquement dans l'email ; la base n'a que son empreinte
+                $envoiEmail->reinitialisationMotDePasse($user, $token);
             }
         }
 
@@ -184,9 +185,6 @@ class AuthController extends AbstractController
         // lesquelles sont inscrites sur le site.
         return $this->json([
             'message' => 'Si un compte existe avec cette adresse, un lien de réinitialisation a été envoyé.',
-            // TEMPORAIRE — à retirer quand Mailer sera configuré.
-            // En production ce jeton part par email, jamais dans la réponse HTTP.
-            'token' => $this->getParameter('kernel.environment') === 'dev' ? $token : null,
         ]);
     }
 
