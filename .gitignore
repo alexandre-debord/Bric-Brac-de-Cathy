@@ -1,2 +1,9 @@
-/sauvegardes/
+# Fichiers de test et de travail
+ta_vraie_valeur
+forgot.json
+check_key.php
+Claude outputs/
 *.lo1
+# Sauvegardes de base de données : jamais dans Git
+*.sql
+sauvegardes/
