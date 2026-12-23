@@ -46,8 +46,9 @@ class PanierController
             $produit = $declinaison->getProduit();
             $prix = (float) $declinaison->getPrix();
             $quantite = $ligne->getQuantite();
-            $premiereImage = $produit->getImages()->first();
-            $image = $premiereImage ? $premiereImage->getUrlImage() : '';
+            // Photo de la couleur choisie, sinon la photo principale du produit
+            $premiereImage = $declinaison->getImages()->first();
+            $image = $premiereImage ? $premiereImage->getUrlImage() : ($produit->getUrlImagePrincipale() ?? '');
 
             $resultat[] = [
                 'id_declinaison' => $declinaison->getId(),

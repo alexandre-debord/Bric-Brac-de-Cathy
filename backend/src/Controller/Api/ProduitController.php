@@ -6,6 +6,7 @@ use App\Entity\Produit;
 use App\Entity\Categorie;
 use App\Entity\LigneDeCommande;
 use App\Entity\PanierLigne;
+use App\Service\PhotosCloudinary;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -72,7 +73,7 @@ class ProduitController
     }
 
     #[Route('/api/produits/{id}', methods: ['DELETE'], requirements: ['id' => '\d+'])]
-    public function deleteProduit(int $id, EntityManagerInterface $em): JsonResponse
+    public function deleteProduit(int $id, EntityManagerInterface $em, PhotosCloudinary $photos): JsonResponse
     {
         //Recherche du produit
         $produit = $em->getRepository(Produit::class)->find($id);
@@ -96,9 +97,27 @@ class ProduitController
             }
         }
 
+        // Les fichiers des photos chez Cloudinary (la base, elle, les supprime par la cascade)
+        $urls = [];
+        foreach ($produit->getDeclinaisons() as $declinaison) {
+            foreach ($declinaison->getImages() as $image) {
+                $urls[] = $image->getUrlImage();
+            }
+        }
+
+        // PRODUIT pointe vers une IMAGE qui pointe vers une DECLINAISON qui pointe vers PRODUIT :
+        // on casse la boucle d'abord, sinon l'ordre des DELETE est impossible à trouver.
+        $produit->setImagePrincipale(null);
+        $em->flush();
+
         //Suppression (déclinaisons et images supprimées par la cascade)
         $em->remove($produit);
         $em->flush();
+
+        // Après la base : si Cloudinary échoue, le produit est quand même supprimé
+        foreach ($urls as $url) {
+            $photos->supprimer($url);
+        }
 
         // 5. Supprimé, rien à renvoyer
         return new JsonResponse(null, 204);

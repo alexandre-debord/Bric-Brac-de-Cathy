@@ -7,6 +7,7 @@ use App\Entity\Declinaison;
 use App\Entity\LigneDeCommande;
 use App\Entity\PanierLigne;
 use App\Entity\Produit;
+use App\Service\PhotosCloudinary;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,6 +27,7 @@ class DeclinaisonController
 
     public function __construct(
         private EntityManagerInterface $em,
+        private PhotosCloudinary $photos,
     ) {}
 
     #[Route('/api/produits/{idProduit}/declinaisons', methods: ['POST'], requirements: ['idProduit' => '\d+'])]
@@ -136,8 +138,22 @@ class DeclinaisonController
             $this->em->remove($ligne);
         }
 
-        $this->em->remove($declinaison);
+        // Si la photo principale du produit est une photo de cette couleur, le produit n'en a plus
+        $produit = $declinaison->getProduit();
+        if ($produit->getImagePrincipale()?->getDeclinaison() === $declinaison) {
+            $produit->setImagePrincipale(null);
+            $this->em->flush();
+        }
+
+        $urls = array_map(fn ($image) => $image->getUrlImage(), $declinaison->getImages()->toArray());
+
+        $this->em->remove($declinaison); // ses photos partent avec (cascade)
         $this->em->flush();
+
+        // Après la base : les fichiers chez Cloudinary
+        foreach ($urls as $url) {
+            $this->photos->supprimer($url);
+        }
 
         return new JsonResponse(null, 204);
     }
@@ -225,6 +241,11 @@ class DeclinaisonController
                 'id'           => $d->getCouleur()->getId(),
                 'choixCouleur' => $d->getCouleur()->getChoixCouleur(),
             ],
+            // Même forme que dans l'API produit
+            'images'  => array_map(
+                fn ($image) => ['id' => $image->getId(), 'urlImage' => $image->getUrlImage()],
+                $d->getImages()->toArray()
+            ),
         ];
     }
 }

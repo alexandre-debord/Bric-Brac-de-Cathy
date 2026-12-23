@@ -4,8 +4,11 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Ignore;
-use ApiPlatform\Metadata\ApiResource;
 
+/**
+ * Une photo, rattachée à une couleur (déclinaison) d'un produit.
+ * Le fichier est stocké chez Cloudinary, on ne garde que son adresse.
+ */
 #[ORM\Entity]
 #[ORM\Table(name: "IMAGE")]
 class Image
@@ -18,10 +21,10 @@ class Image
     #[ORM\Column(name: "url_image", type: "string", length: 250, nullable: true)]
     private ?string $urlImage = null;
 
-    #[ORM\ManyToOne(targetEntity: Produit::class, inversedBy: "images")]
-    #[ORM\JoinColumn(name: "id_produit", referencedColumnName: "id_produit", nullable: false, onDelete: "CASCADE")]
+    #[ORM\ManyToOne(targetEntity: Declinaison::class, inversedBy: "images")]
+    #[ORM\JoinColumn(name: "id_declinaison", referencedColumnName: "id_declinaison", nullable: false, onDelete: "CASCADE")]
     #[Ignore]
-    private Produit $produit;
+    private Declinaison $declinaison;
 
     public function getId(): ?int
     {
@@ -40,14 +43,14 @@ class Image
         return $this;
     }
 
-    public function getProduit(): ?Produit
+    public function getDeclinaison(): Declinaison
     {
-        return $this->produit;
+        return $this->declinaison;
     }
 
-    public function setProduit(?Produit $produit): static
+    public function setDeclinaison(Declinaison $declinaison): static
     {
-        $this->produit = $produit;
+        $this->declinaison = $declinaison;
 
         return $this;
     }

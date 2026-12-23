@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use Doctrine\DBAL\Types\Types;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
@@ -46,6 +48,17 @@ class Declinaison
     #[ORM\ManyToOne(targetEntity: Couleur::class)]
     #[ORM\JoinColumn(name: "id_couleur", referencedColumnName: "id_couleur", nullable: false)]
     private Couleur $couleur;
+
+    /** Photos de cette couleur, dans l'ordre d'ajout */
+    #[ApiProperty(readableLink: true)]
+    #[ORM\OneToMany(mappedBy: "declinaison", targetEntity: Image::class, cascade: ["remove"], orphanRemoval: true)]
+    #[ORM\OrderBy(["id" => "ASC"])]
+    private Collection $images;
+
+    public function __construct()
+    {
+        $this->images = new ArrayCollection();
+    }
     // getters/setters
 
     public function getId(): ?int
@@ -99,5 +112,13 @@ class Declinaison
         $this->couleur = $couleur;
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, Image>
+     */
+    public function getImages(): Collection
+    {
+        return $this->images;
     }
 }

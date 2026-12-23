@@ -12,6 +12,7 @@ use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Get;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
@@ -58,13 +59,18 @@ class Produit
     #[ORM\OneToMany(mappedBy: "produit", targetEntity: Declinaison::class, cascade: ["remove"], orphanRemoval: true)]
     private Collection $declinaisons;
 
-    #[ORM\OneToMany(mappedBy: "produit", targetEntity: Image::class, cascade: ["remove"], orphanRemoval: true)]
-    private Collection $images;
+    /**
+     * Photo choisie par l'admin pour le catalogue (une des photos de ses couleurs).
+     * Si la photo est supprimée, la base remet la colonne à NULL.
+     */
+    #[ORM\ManyToOne(targetEntity: Image::class)]
+    #[ORM\JoinColumn(name: "id_image_principale", referencedColumnName: "id_image", nullable: true, onDelete: "SET NULL")]
+    #[Ignore]
+    private ?Image $imagePrincipale = null;
 
     public function __construct()
     {
         $this->declinaisons = new ArrayCollection();
-        $this->images = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -163,32 +169,47 @@ class Produit
         return $this;
     }
 
+    public function getImagePrincipale(): ?Image
+    {
+        return $this->imagePrincipale;
+    }
+
+    public function setImagePrincipale(?Image $image): static
+    {
+        $this->imagePrincipale = $image;
+
+        return $this;
+    }
+
+    /** Id de la photo choisie par l'admin (null si aucune) : sert à l'admin et à la fiche produit */
+    public function getIdImagePrincipale(): ?int
+    {
+        return $this->imagePrincipale?->getId();
+    }
+
     /**
-     * @return Collection<int, Image>
+     * Adresse de la photo à montrer dans le catalogue :
+     * la photo choisie, sinon la 1re photo de la 1re couleur en stock,
+     * sinon la 1re photo trouvée. Null si le produit n'a aucune photo.
      */
-    public function getImages(): Collection
+    public function getUrlImagePrincipale(): ?string
     {
-        return $this->images;
-    }
-
-    public function addImage(Image $image): static
-    {
-        if (!$this->images->contains($image)) {
-            $this->images->add($image);
-            $image->setProduit($this);
+        if ($this->imagePrincipale !== null) {
+            return $this->imagePrincipale->getUrlImage();
         }
 
-        return $this;
-    }
-
-    public function removeImage(Image $image): static
-    {
-        if ($this->images->removeElement($image)) {
-            if ($image->getProduit() === $this) {
-                $image->setProduit(null);
+        $secours = null;
+        foreach ($this->declinaisons as $declinaison) {
+            $premiere = $declinaison->getImages()->first();
+            if ($premiere === false) {
+                continue;
             }
+            if ($declinaison->getStock() > 0) {
+                return $premiere->getUrlImage();
+            }
+            $secours ??= $premiere->getUrlImage();
         }
 
-        return $this;
+        return $secours;
     }
 }
