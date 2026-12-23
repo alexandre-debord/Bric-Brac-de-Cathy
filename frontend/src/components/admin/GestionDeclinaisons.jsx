@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Alert, Button, Form, Table } from 'react-bootstrap';
+import { ChevronDown, ChevronUp } from 'react-bootstrap-icons';
 import { useApi } from '../../hooks/useApi';
+import GestionPhotos from './GestionPhotos';
 import '../../css/AdminProduit.css';
 
 // Prix pour un champ texte : "12.50" → "12,50"
@@ -9,15 +11,20 @@ const prixAffiche = (prix) => (prix == null ? '' : String(prix).replace('.', ','
 // Le serveur renvoie un tableau de messages par champ : on garde le premier
 const premier = (liste) => (Array.isArray(liste) ? liste[0] : liste) ?? null;
 
-export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales }) {
+export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales, idImagePrincipaleInitiale }) {
   const api = useApi();
 
   // Chaque ligne garde ses valeurs saisies (prix, stock) à côté des valeurs enregistrées
-  const versLigne = (d) => ({ ...d, prixSaisi: prixAffiche(d.prix), stockSaisi: String(d.stock ?? 0) });
+  const versLigne = (d) => ({ ...d, images: d.images ?? [], prixSaisi: prixAffiche(d.prix), stockSaisi: String(d.stock ?? 0) });
   const [lignes, setLignes] = useState(() => (declinaisonsInitiales ?? []).map(versLigne));
   const [message, setMessage] = useState(null);
   const [erreursLigne, setErreursLigne] = useState({}); // { [id]: { prix, stock } }
   const [idEnCours, setIdEnCours] = useState(null);
+
+  // Photos : une seule couleur dépliée à la fois, et la photo du catalogue du produit
+  const [idOuverte, setIdOuverte] = useState(null);
+  const [idPrincipale, setIdPrincipale] = useState(idImagePrincipaleInitiale ?? null);
+  const [choixEnCours, setChoixEnCours] = useState(false);
 
   // Ajout
   const [couleur, setCouleur] = useState('');
@@ -52,6 +59,7 @@ export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales }
         corps: { couleur, prix, stock: versEntier(stock) },
       });
       setLignes((prec) => [...prec, versLigne(creee)]);
+      setIdOuverte(creee.id); // on enchaîne naturellement sur ses photos
       setCouleur('');
       setPrix('');
       setStock('1');
@@ -91,6 +99,8 @@ export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales }
     try {
       await api(`/api/produits/${idProduit}/declinaisons/${ligne.id}`, { method: 'DELETE' });
       setLignes((prec) => prec.filter((l) => l.id !== ligne.id));
+      // Ses photos sont supprimées avec elle : si l'une était la photo du catalogue, il n'y en a plus
+      if (ligne.images.some((i) => i.id === idPrincipale)) setIdPrincipale(null);
       setMessage({ variant: 'success', texte: `Couleur « ${ligne.couleur.choixCouleur} » supprimée.` });
     } catch (err) {
       // 409 : déjà vendue, le message du serveur conseille de mettre le stock à 0
@@ -100,14 +110,44 @@ export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales }
     }
   }
 
+  // Liste de photos d'une couleur mise à jour par GestionPhotos (ajout ou suppression)
+  function changerImages(idDeclinaison, images, idSupprimee) {
+    setLignes((prec) => prec.map((l) => (l.id === idDeclinaison ? { ...l, images } : l)));
+    if (idSupprimee !== undefined && idSupprimee === idPrincipale) setIdPrincipale(null);
+  }
+
+  async function choisirPrincipale(idImage) {
+    setMessage(null);
+    setChoixEnCours(true);
+    try {
+      const data = await api(`/api/produits/${idProduit}/image-principale`, {
+        method: 'PATCH',
+        corps: { id_image: idImage },
+      });
+      setIdPrincipale(data.idImagePrincipale);
+      setMessage({
+        variant: 'success',
+        texte: idImage === null
+          ? 'Photo du catalogue retirée : la 1re photo de la 1re couleur en stock sera affichée.'
+          : 'Photo du catalogue mise à jour.',
+      });
+    } catch (err) {
+      setMessage({ variant: 'danger', texte: err.message });
+    } finally {
+      setChoixEnCours(false);
+    }
+  }
+
   // La ligne a-t-elle été modifiée depuis le dernier enregistrement ?
   const modifiee = (l) => l.prixSaisi !== prixAffiche(l.prix) || l.stockSaisi !== String(l.stock ?? 0);
 
   return (
     <div className="admin-carte admin-carte-padding mt-4">
-      <h2 className="admin-carte-titre">Couleurs, prix et stock</h2>
+      <h2 className="admin-carte-titre">Couleurs, prix, stock et photos</h2>
       <p className="admin-texte-doux">
-        Chaque couleur a son prix et son stock. Un produit sans couleur ne peut pas être acheté.
+        Chaque couleur a son prix, son stock et ses photos. Un produit sans couleur ne peut pas être acheté.
+        L'étoile ★ sur une photo la choisit pour le catalogue ; sans choix, c'est la 1re photo de la
+        1re couleur en stock.
       </p>
 
       {message && (
@@ -134,8 +174,10 @@ export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales }
             {lignes.map((l) => {
               const erreurs = erreursLigne[l.id] ?? {};
               const occupe = idEnCours === l.id;
+              const ouverte = idOuverte === l.id;
               return (
-                <tr key={l.id}>
+                <Fragment key={l.id}>
+                <tr>
                   <td className="fw-semibold">
                     {l.couleur.choixCouleur}
                     {l.stock === 0 && <span className="badge text-bg-danger ms-2">Épuisé</span>}
@@ -166,6 +208,13 @@ export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales }
                   </td>
                   <td className="text-end">
                     <div className="d-inline-flex gap-2">
+                      <Button size="sm" variant="outline-secondary"
+                        onClick={() => setIdOuverte(ouverte ? null : l.id)}
+                        aria-expanded={ouverte}
+                        aria-controls={`photos-${l.id}`}>
+                        Photos ({l.images.length})
+                        {ouverte ? <ChevronUp className="ms-1" aria-hidden="true" /> : <ChevronDown className="ms-1" aria-hidden="true" />}
+                      </Button>
                       <Button size="sm" variant="outline-success" onClick={() => enregistrer(l)}
                         disabled={occupe || !modifiee(l)}>
                         {occupe ? '…' : 'Enregistrer'}
@@ -177,6 +226,23 @@ export default function GestionDeclinaisons({ idProduit, declinaisonsInitiales }
                     </div>
                   </td>
                 </tr>
+                {ouverte && (
+                  <tr className="decl-photos-ligne" id={`photos-${l.id}`}>
+                    <td colSpan={4}>
+                      <GestionPhotos
+                        idProduit={idProduit}
+                        idDeclinaison={l.id}
+                        nomCouleur={l.couleur.choixCouleur}
+                        images={l.images}
+                        onImagesChange={(images, idSupprimee) => changerImages(l.id, images, idSupprimee)}
+                        idImagePrincipale={idPrincipale}
+                        onChoisirPrincipale={choisirPrincipale}
+                        choixEnCours={choixEnCours}
+                      />
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               );
             })}
           </tbody>

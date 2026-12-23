@@ -12,6 +12,20 @@ import { CheckLg } from 'react-bootstrap-icons';
 
 const DUREE_CONFIRMATION = 2000; // ms pendant lesquelles le bouton affiche « Ajouté »
 
+// La couleur qui porte la photo du catalogue (celle que le client a vue dans la liste)
+const couleurDeLaPhotoPrincipale = (produit) =>
+  produit.declinaisons?.find((d) => d.images?.some((i) => i.id === produit.idImagePrincipale));
+
+/**
+ * Couleur sélectionnée à l'arrivée : celle de la photo du catalogue si elle est en stock,
+ * sinon la 1re couleur en stock, sinon aucune.
+ */
+function couleurParDefaut(produit) {
+  const principale = couleurDeLaPhotoPrincipale(produit);
+  if (principale && principale.stock > 0) return principale.id;
+  return produit.declinaisons?.find((d) => d.stock > 0)?.id ?? null;
+}
+
 const ProduitDetail = () => {
   const { id } = useParams();
   const [produit, setProduit] = useState({});
@@ -39,7 +53,10 @@ const ProduitDetail = () => {
     window.scrollTo(0, 0);
 
     apiFetch(`/api/produits/${id}`)
-      .then((data) => setProduit(data))
+      .then((data) => {
+        setProduit(data);
+        setIdChoisi(couleurParDefaut(data));
+      })
       .catch((err) => setErreur(err.status === 404 ? 'Produit introuvable.' : err.message))
       .finally(() => setLoading(false));
   }, [id]);
@@ -82,7 +99,20 @@ const ProduitDetail = () => {
 
   const declinaison = produit.declinaisons?.find((d) => d.id === idChoisi);
   const infosPrix = resumePrix(produit.declinaisons);
-  const images = produit.images ?? [];
+
+  // Photos de la couleur choisie ; sans choix, celles de la couleur de la photo du catalogue
+  const declinaisonVue = declinaison
+    ?? couleurDeLaPhotoPrincipale(produit)
+    ?? produit.declinaisons?.find((d) => d.images?.length > 0);
+  let images = declinaisonVue?.images ?? [];
+  // La photo du catalogue passe en premier quand elle fait partie de la couleur affichée
+  images = [...images].sort((a, b) => (b.id === produit.idImagePrincipale) - (a.id === produit.idImagePrincipale));
+  // Couleur sans photo : on garde au moins la photo principale du produit
+  if (images.length === 0 && produit.urlImagePrincipale) {
+    images = [{ id: 'principale', urlImage: produit.urlImagePrincipale }];
+  }
+  const imageAffichee = images[imageActive] ?? images[0];
+  const nomCouleurVue = declinaisonVue?.couleur?.choixCouleur;
   const stockMax = declinaison?.stock ?? 1;
 
   return (
@@ -101,8 +131,11 @@ const ProduitDetail = () => {
         {/* Galerie */}
         <div className={`fiche-galerie${images.length > 1 ? ' fiche-galerie--vignettes' : ''}`}>
           <div className="fiche-image-principale">
-            {images.length > 0 && (
-              <img src={images[imageActive].urlImage} alt={produit.nomDuProduit} />
+            {imageAffichee && (
+              <img
+                src={imageAffichee.urlImage}
+                alt={nomCouleurVue ? `${produit.nomDuProduit}, couleur ${nomCouleurVue}` : produit.nomDuProduit}
+              />
             )}
           </div>
 
@@ -141,6 +174,7 @@ const ProduitDetail = () => {
               onChange={(e) => {
                 setIdChoisi(e.target.value === '' ? null : Number(e.target.value));
                 setQuantite(1);   // nouvelle couleur = on repart à 1
+                setImageActive(0); // et à sa 1re photo
                 setMessage(null);
               }}
             >

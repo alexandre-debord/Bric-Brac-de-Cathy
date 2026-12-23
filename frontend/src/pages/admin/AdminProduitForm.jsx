@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useApi } from '../../hooks/useApi';
 import { Form, Spinner, Alert } from 'react-bootstrap';
 import GestionDeclinaisons from '../../components/admin/GestionDeclinaisons';
-import GestionPhotos from '../../components/admin/GestionPhotos';
 
 export default function AdminProduitForm() {
     const { id } = useParams();
@@ -213,7 +212,7 @@ export default function AdminProduitForm() {
                 </Form>
             </div>
 
-            {/* Couleurs et photos : seulement une fois le produit créé (il faut son id) */}
+            {/* Couleurs et leurs photos : seulement une fois le produit créé (il faut son id) */}
             {estModification && produitCharge && (
                 <>
                     {/* key : si on passe à un autre produit, les sections repartent de zéro */}
@@ -221,12 +220,7 @@ export default function AdminProduitForm() {
                         key={`decl-${produitCharge.id}`}
                         idProduit={produitCharge.id}
                         declinaisonsInitiales={produitCharge.declinaisons}
-                    />
-                    <GestionPhotos
-                        key={`photos-${produitCharge.id}`}
-                        idProduit={produitCharge.id}
-                        nomProduit={produitCharge.nomDuProduit}
-                        imagesInitiales={produitCharge.images}
+                        idImagePrincipaleInitiale={produitCharge.idImagePrincipale}
                     />
                 </>
             )}

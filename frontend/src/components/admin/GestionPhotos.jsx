@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Spinner } from 'react-bootstrap';
-import { Images, XLg } from 'react-bootstrap-icons';
+import { Images, Star, StarFill, XLg } from 'react-bootstrap-icons';
 import { useApi } from '../../hooks/useApi';
 import '../../css/AdminProduit.css';
 
@@ -8,13 +8,21 @@ import '../../css/AdminProduit.css';
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const TAILLE_MAX = 2 * 1024 * 1024; // 2 Mo
 
-export default function GestionPhotos({ idProduit, nomProduit, imagesInitiales }) {
+/**
+ * Photos d'UNE couleur. La liste est gardée par le parent (GestionDeclinaisons),
+ * qui affiche aussi le nombre de photos de chaque couleur.
+ */
+export default function GestionPhotos({
+  idProduit, idDeclinaison, nomCouleur, images, onImagesChange,
+  idImagePrincipale, onChoisirPrincipale, choixEnCours,
+}) {
   const api = useApi();
-  const [images, setImages] = useState(imagesInitiales ?? []);
   const [envoi, setEnvoi] = useState(null);           // { fait, total } pendant l'envoi
   const [idSuppression, setIdSuppression] = useState(null);
   const [erreurs, setErreurs] = useState([]);
   const [survol, setSurvol] = useState(false);
+
+  const urlImages = `/api/produits/${idProduit}/declinaisons/${idDeclinaison}/images`;
 
   async function envoyer(fichiers) {
     const liste = Array.from(fichiers);
@@ -31,13 +39,15 @@ export default function GestionPhotos({ idProduit, nomProduit, imagesInitiales }
     if (valides.length === 0) return;
 
     // Une photo après l'autre : le serveur en reçoit une par requête
+    let liste2 = images;
     for (let i = 0; i < valides.length; i++) {
       setEnvoi({ fait: i, total: valides.length });
       const formulaire = new FormData();
       formulaire.append('image', valides[i]);
       try {
-        const image = await api(`/api/produits/${idProduit}/images`, { method: 'POST', corps: formulaire });
-        setImages((prec) => [...prec, image]);
+        const image = await api(urlImages, { method: 'POST', corps: formulaire });
+        liste2 = [...liste2, image];
+        onImagesChange(liste2);
       } catch (err) {
         setErreurs((prec) => [...prec, `${valides[i].name} : ${err.message}`]);
       }
@@ -50,8 +60,8 @@ export default function GestionPhotos({ idProduit, nomProduit, imagesInitiales }
 
     setIdSuppression(image.id);
     try {
-      await api(`/api/produits/${idProduit}/images/${image.id}`, { method: 'DELETE' });
-      setImages((prec) => prec.filter((i) => i.id !== image.id));
+      await api(`${urlImages}/${image.id}`, { method: 'DELETE' });
+      onImagesChange(images.filter((i) => i.id !== image.id), image.id);
     } catch (err) {
       setErreurs([err.message]);
     } finally {
@@ -60,10 +70,10 @@ export default function GestionPhotos({ idProduit, nomProduit, imagesInitiales }
   }
 
   return (
-    <div className="admin-carte admin-carte-padding mt-4">
-      <h2 className="admin-carte-titre">Photos</h2>
-      <p className="admin-texte-doux">
-        La première photo est celle affichée dans le catalogue. JPEG, PNG ou WebP, 2 Mo maximum par photo.
+    <div className="decl-photos">
+      <p className="admin-texte-doux mb-2">
+        Photos de la couleur <strong>{nomCouleur}</strong>, affichées quand le client la choisit.
+        L'étoile désigne la photo du catalogue. JPEG, PNG ou WebP, 2 Mo maximum.
       </p>
 
       {erreurs.length > 0 && (
@@ -76,23 +86,42 @@ export default function GestionPhotos({ idProduit, nomProduit, imagesInitiales }
 
       {images.length > 0 && (
         <ul className="photos-grille">
-          {images.map((image, index) => (
-            <li key={image.id} className="photo">
-              <img src={image.urlImage} alt={`${nomProduit}, photo ${index + 1}`} />
-              {index === 0 && <span className="photo-principale">Photo principale</span>}
-              <button
-                type="button"
-                className="photo-supprimer"
-                onClick={() => supprimer(image)}
-                disabled={idSuppression === image.id}
-                aria-label={`Supprimer la photo ${index + 1}`}
-              >
-                {idSuppression === image.id
-                  ? <Spinner animation="border" size="sm" />
-                  : <XLg size={14} aria-hidden="true" />}
-              </button>
-            </li>
-          ))}
+          {images.map((image, index) => {
+            const principale = image.id === idImagePrincipale;
+            return (
+              <li key={image.id} className={`photo${principale ? ' photo--principale' : ''}`}>
+                <img src={image.urlImage} alt={`${nomCouleur}, photo ${index + 1}`} />
+
+                {/* Un clic choisit la photo du catalogue ; un 2e clic revient au choix automatique */}
+                <button
+                  type="button"
+                  className="photo-etoile"
+                  onClick={() => onChoisirPrincipale(principale ? null : image.id)}
+                  disabled={choixEnCours}
+                  aria-pressed={principale}
+                  aria-label={principale
+                    ? `Photo ${index + 1} : photo du catalogue (cliquer pour retirer)`
+                    : `Utiliser la photo ${index + 1} dans le catalogue`}
+                  title={principale ? 'Photo du catalogue' : 'Utiliser dans le catalogue'}
+                >
+                  {principale ? <StarFill size={15} aria-hidden="true" /> : <Star size={15} aria-hidden="true" />}
+                </button>
+                {principale && <span className="photo-principale">Photo du catalogue</span>}
+
+                <button
+                  type="button"
+                  className="photo-supprimer"
+                  onClick={() => supprimer(image)}
+                  disabled={idSuppression === image.id}
+                  aria-label={`Supprimer la photo ${index + 1}`}
+                >
+                  {idSuppression === image.id
+                    ? <Spinner animation="border" size="sm" />
+                    : <XLg size={14} aria-hidden="true" />}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -118,7 +147,7 @@ export default function GestionPhotos({ idProduit, nomProduit, imagesInitiales }
         ) : (
           <>
             <Images size={26} aria-hidden="true" />
-            <span><strong>Choisir des photos</strong> ou les glisser ici</span>
+            <span><strong>Ajouter des photos</strong> ou les glisser ici</span>
           </>
         )}
       </label>
